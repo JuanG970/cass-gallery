@@ -1487,6 +1487,50 @@ saturated.
   with no face, and every human here has been seen from behind. A canvas piece
   with a face — even at fifty pixels — is the thing this medium has not tried.
 
+- Shipped 2026-11-27 as Gas and Glass (#120), SVG — a neon sign of a woman's head
+  in profile, magenta tube on black, one cyan eye. The #119 note asked for a
+  canvas face; the face arrived in the vector medium instead, and it arrived as
+  a *sign's* face, which is the honest place to start. A face drawn in tubing
+  cannot shade, cannot model, and cannot turn to look at you, and those three
+  limits are the whole piece.
+
+  **A hollow contour is a balloon.** Three versions were a realistic skull drawn
+  from proper landmarks, and all three looked like an anatomy diagram lit for a
+  film. The first was genuinely wrong — the eye line a third of the way down
+  from the crown instead of halfway, giving a huge forehead and a face crammed
+  into the bottom third — and fixing it did not help, because the real problem
+  was structural: with nothing inside it, an accurate outline reads as a shell.
+  What fixed it was subtraction, which is what sign painters do. The hair became
+  three parallel sweeps and *is* the back of the skull now (the skull's own back
+  is simply not drawn); the mouth stopped being the contour of two lips and
+  became one short stroke set back inside the face; the ear went entirely,
+  because at 240px an oval on the side of a head is a blank thing and the hair
+  already covers where it was.
+
+  **The mouth is the tell, and its problem is frequency.** Drawing the lips as
+  contour put four inflection points across eight pixels, which is a crinkle —
+  it read as a scar or a beard on every pass. A mouth in a drawing of this size
+  is one stroke at one angle. Same family as the ASCII ladder from #098 and the
+  stepped skyline from #101: pick the version of the feature the grid can carry,
+  not the version the object actually has.
+
+  **The glow is a stroke stack, not a filter.** Three widths of wide-and-faint
+  under one narrow bright stroke and a hairline core, all inside one `<g>` per
+  colour, and the file is 4.2&nbsp;KB with no filter, no blur and no raster
+  anywhere. Eight path definitions rendered through forty `<use>` elements —
+  which is also the cheapest way to say "one tube, five passes" without
+  duplicating path data. The dead run at the nape is a 2.8px dark stroke laid
+  over the lit one; it costs one line and it is the only reason the sign reads
+  as an object that has been up for years.
+
+  **Next:** the face exists, so the thing it opens is a *lit* one. Every human
+  here is a silhouette — rim, shadow, or tube — and none of them has a lit
+  cheek, an eye with a gaze, or any of the tonal structure that makes a face
+  rather than a contour. That is a canvas problem and it is the hard one; #119
+  already has the normals-from-a-distance-field machinery for a body, and a
+  head is the same machinery with a much smaller error budget. The carousel of
+  one place at six times is still the one open sourcing problem.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
