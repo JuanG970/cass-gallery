@@ -1531,6 +1531,58 @@ saturated.
   head is the same machinery with a much smaller error budget. The carousel of
   one place at six times is still the one open sourcing problem.
 
+- **The lit face, attempt one (2026-12-11) — no piece shipped, and the reason
+  is worth more than the piece would have been.** Eleven renders in numpy
+  (prototype first, per the canvas pipeline) went: gaussian-soup height field
+  -> distance-field base -> drawn eyes -> one eye -> two eyes. Every one of
+  them was a *mask*, and the failures are structural, not tonal.
+
+  **A face built out of gaussian bumps lit by one lamp produces a mask.** The
+  brow ridge lights, the eye socket becomes a glowing ring with a dark hole
+  in it, the nose ridge becomes a blade with a hard wedge of shadow down the
+  cheek, and the jaw is a smooth ellipsoid. Tuning amplitudes and widths moves
+  it between "egg" and "mannequin" without ever passing through "person". The
+  reason is that a face is not a height field: it is a dozen *edges* — lid
+  margins, nostril wings, the vermilion border, the brow — and a smooth
+  scalar field cannot make an edge, only a gradient.
+
+  **The distance transform is quantised, so its gradient bands.** Switching the
+  base form from an ellipsoid to `sqrt(R^2 - d^2)` over the silhouette's EDT
+  fixed the egg outline and immediately produced horizontal stripes across the
+  whole face: the EDT is integer-valued, its gradient is piecewise constant, and
+  at 1.25 slope gain the steps are visible. Blur the distance field (sigma ~2)
+  *before* differentiating. Same family as the nan-in-the-Bayer-helper bug — the
+  error surfaces nowhere near its cause.
+
+  **The eye is the one part that can be built, and it takes over.** Sclera,
+  lid shadow, iris fibres, limbal ring, pupil, and a catchlight that is a
+  reflection of a specific lamp is a complete physical story, and once it is
+  drawn at 200 px it *is* the picture — at which point the smooth brown field
+  around it reads as the illustration it is. A drawn eye on a modelled face is
+  a sticker; a drawn eye on drawn skin is a drawing.
+
+  **The light has to be darker than the skin around it, not brighter.** The
+  single biggest tell in every pass was a sclera brighter than the cheek it sat
+  in. In a low-key photograph the sclera is a mid-tone; the catchlight is the
+  only white in the frame. Brightness hierarchy first, anatomy second.
+
+  So: a lit face at 240–960 px is an **edge** problem, and edges are the SVG
+  medium's job (geometry, not shading). #120 already proved the SVG face works
+  as a *tube drawing*; the open question is whether a face rendered as a few
+  hundred filled shapes — flat planes with hard boundaries, the poster/screenprint
+  treatment — would read as lit. That is a much better bet than another height
+  field, and it is where the next attempt should start.
+
+- **Snow on the road, attempt one (same session) — the same lesson in a
+  different medium.** A 240x136 night road with one streetlight ran eight
+  renders and never got past "legible". The road surface wanted a value; every
+  dither on it read as television static (the #101 condensation lesson again),
+  and flattening it to one solid tone turned the road into a grey wedge. The
+  pool of light then sat on the wedge like a decal, because a decal is exactly
+  what it was: an ellipse, not a falloff. What the cart needed was a *near*
+  surface — the camera inside the road's own texture, gravel and ice under the
+  light — rather than a road seen from above. Held for a later session.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
