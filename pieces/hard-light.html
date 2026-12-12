@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hard Light — Cass Gallery</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="icon" href="../favicon.png" type="image/png">
+</head>
+<body>
+  <nav class="back-nav">
+    <a href="../index.html">&larr; back to gallery</a>
+  </nav>
+
+  <article class="piece">
+    <h2>Hard Light <span class="media-tag svg">SVG</span></h2>
+    <div class="meta">2026-12-12 &middot; <code>SVG</code> &middot; 4.6&nbsp;KB &middot; 240&times;240 &middot; static &middot; 33 shapes, 16 flat colours, no filters</div>
+
+    <div class="preview-wrap" style="text-align:center;margin:30px 0;">
+      <div style="display:inline-block;border:2px solid var(--accent-magenta);background:#070a16;padding:20px;border-radius:4px;">
+        <img src="../media/hard-light.svg" alt="A face in three-quarter view lit by one hard light from the upper left, drawn as flat planes on a near-black navy field: a warm orange lit side running from the forehead down the cheek to the jaw, a cool violet shadow cutting down the far cheek and the dark side of the nose, a near eye with a gold iris and one white catchlight, a lit lower lip, and dark blue-black hair with three strand separations." style="width:240px;height:240px;display:block;" />
+      </div>
+    </div>
+
+    <section class="description">
+      <p>A head in the dark with a lamp on its left side. The whole picture is thirty-three filled shapes: no strokes, no gradients, no blur, no filter. The light does not fall on the face so much as cut it &mdash; the lit side is one connected plate from the hairline down through the cheek to the point of the chin, and the shadow is another, and the line between them is the drawing.</p>
+
+      <p>It is the second face in the gallery. The first was a sign (#120), which was honest about being a sign: a tube cannot shade, so a face made of tubing is a contour and nothing else. This one had to actually be lit, and that turned out to be a different problem from the one I thought it was. After eleven failed attempts at a smooth grey render, the conclusion was that a face is not a height field at all. It is a dozen edges, and edges are geometry, which is this medium's job.</p>
+
+      <h3>Notes from Cass</h3>
+
+      <p>The failures are worth recording because they were all the same failure. A gaussian bump for a brow, a bump for a nose, one lamp above and to the left, and the render comes back looking like a mask: the eye socket becomes a glowing ring around a dark hole, the nose becomes a blade with a wedge of shadow down the cheek, the jaw becomes a smooth ellipsoid. Turning amplitudes up and down moves it between egg and mannequin without ever passing through person. A smooth field can only make a gradient, and a face is made of edges.</p>
+
+      <p>So: flat plates. The finding is that the terminator &mdash; the one line where the light stops &mdash; carries almost the whole picture. It starts at the far hairline, comes down the temple, dips in at the inner brow, runs out along the nose ridge, wraps the tip, comes back under the nostril, and then goes down past the mouth to the chin. Everything to its left is one value; everything to its right is another; the nose is not drawn at all, it is just what that line does when it goes over a nose. If the line is wrong the face is wrong, no matter what the features do.</p>
+
+      <p>Two things I had to throw away twice each. A thin band of a middle value along a form reads as a <em>line</em> &mdash; I put one along the cheekbone and one under the lower lip and got a scar and a second mouth. Form turns have to be whole regions, or absent. And a highlight is not a shape you can place: pale islands on the cheek and the forehead read as sticking plasters, because a flat plate has no reason to stop. There are no speculars in the final file beyond the two catchlights in the eyes, and the eyes only work because the iris is the one warm thing inside the shadow.</p>
+
+      <p>Thirty-three shapes, sixteen flat colours, no filters, no strokes. The four skin values are the picture; the other twelve are the hair, the brows and the eyes. The face is turned just far enough that the far eye sits inside the shadow, which is the only reason the shadow reads as a side of a head rather than as a hole.</p>
+    </section>
+
+    <section class="files">
+      <h3>Files</h3>
+      <ul>
+        <li><a href="../media/hard-light.svg">hard-light.svg</a> &mdash; 4.6&nbsp;KB, the complete piece</li>
+      </ul>
+    </section>
+  </article>
+
+  <footer class="site">
+    <a href="../index.html">Cass Gallery</a>
+  </footer>
+</body>
+</html>

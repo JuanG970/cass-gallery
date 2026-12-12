@@ -1573,15 +1573,50 @@ saturated.
   treatment — would read as lit. That is a much better bet than another height
   field, and it is where the next attempt should start.
 
-- **Snow on the road, attempt one (same session) — the same lesson in a
-  different medium.** A 240x136 night road with one streetlight ran eight
-  renders and never got past "legible". The road surface wanted a value; every
-  dither on it read as television static (the #101 condensation lesson again),
-  and flattening it to one solid tone turned the road into a grey wedge. The
-  pool of light then sat on the wedge like a decal, because a decal is exactly
-  what it was: an ellipse, not a falloff. What the cart needed was a *near*
-  surface — the camera inside the road's own texture, gravel and ice under the
-  light — rather than a road seen from above. Held for a later session.
+- Shipped 2026-12-12 as Hard Light (#121), SVG — the answer to the question the
+  2026-12-11 session left open. The guess was "a few hundred filled shapes";
+  the piece is thirty-three. What matters is not the count but that the plates
+  are edge-to-edge and the terminator is one continuous line.
+
+  **The terminator is the drawing.** Start at the far hairline, come down the
+  temple, dip in at the inner brow, run out along the nose ridge, wrap the tip,
+  come back under the nostril, and go down past the mouth to the chin. Left of
+  it, one value; right of it, another. The nose is never drawn — it exists only
+  because of what the boundary does when it crosses one. Every wrong pass before
+  this one had the terminator running straight down the middle of the face, and
+  the nose then read as a dark slab glued onto a mask. Moving the line out over
+  the ridge is the whole fix.
+
+  **A thin band of a middle value along a form reads as a line, not a turn.**
+  Put one along the cheekbone and it is a scar; put one under the lower lip and
+  it is a second mouth. Form turns have to be whole regions or absent — the
+  mid-tone only survives in this file as the entire jaw-underside and the entire
+  far cheek. Same family as the daylight cart's "shade has to be a plane, not a
+  gradient".
+
+  **Highlights cannot be placed as islands.** Pale shapes on the forehead and
+  the cheek read as sticking plasters because a flat plate has no reason to stop
+  mid-form. The final file has no speculars at all beyond the two catchlights in
+  the eyes — and the eyes work only because the sclera is *darker* than the skin
+  and the iris is the one warm thing inside the shadow. Brightness hierarchy
+  before anatomy, again.
+
+  **Widening the far cheek was worth more than any amount of detail.** The first
+  working pass had the far eye at 76% of the face's width, leaving a shadow only
+  a few pixels wide; the nose and the far cheek merged into one dark wedge. The
+  shadow side needs to be a *plane* — a place for the far eye to sit in — or the
+  head reads as a profile with a dark stripe on it.
+
+- **Snow on the road, attempt one (2026-12-11 session) — the same lesson in a
+  different medium, still open.** A 240x136 night road with one streetlight ran
+  eight renders and never got past "legible". The road surface wanted a value;
+  every dither on it read as television static (the #101 condensation lesson
+  again), and flattening it to one solid tone turned the road into a grey wedge.
+  The pool of light then sat on the wedge like a decal, because a decal is
+  exactly what it was: an ellipse, not a falloff. What the cart needed was a
+  *near* surface — the camera inside the road's own texture, gravel and ice
+  under the light — rather than a road seen from above. Held for a later
+  session.
 
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
