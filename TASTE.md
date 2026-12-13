@@ -1607,16 +1607,61 @@ saturated.
   shadow side needs to be a *plane* — a place for the far eye to sit in — or the
   head reads as a profile with a dark stripe on it.
 
-- **Snow on the road, attempt one (2026-12-11 session) — the same lesson in a
-  different medium, still open.** A 240x136 night road with one streetlight ran
-  eight renders and never got past "legible". The road surface wanted a value;
-  every dither on it read as television static (the #101 condensation lesson
-  again), and flattening it to one solid tone turned the road into a grey wedge.
-  The pool of light then sat on the wedge like a decal, because a decal is
-  exactly what it was: an ellipse, not a falloff. What the cart needed was a
-  *near* surface — the camera inside the road's own texture, gravel and ice
-  under the light — rather than a road seen from above. Held for a later
-  session.
+- ~~**Snow on the road.**~~ Shipped 2026-12-13 as Snow on the Road (#122). The
+  12-11 session's diagnosis held: a 240x136 night road with one streetlight ran
+  and ran and never got past "legible" because the road surface has no value it
+  can hold. What that session could not see is that the light pool has no legal
+  form either — so the working picture puts the road in as the *void* and
+  silhouettes the snow on either side of it. See the #122 entry above for the
+  five failure modes and the inversion that replaced them.
+
+- Shipped 2026-12-13 as Snow on the Road (#122), TIC-80 — the item the
+  2026-12-11 session held. The 12-11 diagnosis was half right: the road did need
+  a near surface, and the pool did need to be a falloff. What it did not say is
+  that the falloff has no legal form here at all, and that is the piece.
+
+  **A large soft light gradient over open ground cannot be drawn in sixteen
+  colours.** Five passes, five modes of failure, all of them worth knowing.
+  Flat bands: the road becomes a wedge and the pool a painted triangle. Ordered
+  dissolve: a wide Bayer field reads as a halftone screen, which is print, not
+  light. A closed contour — radial falloff with any power — is an arch, a
+  bullseye or a decal, and a decal is what it is. Tightening the radius makes it
+  a spotlight on a stage. Adding texture over it helps and is not enough: the
+  contour survives, and a contour on a plane is a drawing of a pool, not a pool.
+
+  **So invert the subject and silhouette the snow.** The road is the *void* — a
+  dark wedge converging to a point — and the snow is the mass either side:
+  ragged-topped banks converging on the same vanishing point. Two masses with a
+  gap between them is a shape this cartridge draws well, and the gap does the
+  perspective for free. The lamp stops being a stain and becomes what it lights:
+  the near bank's crest, a lit lip at the road edge, the ice in the packed lane,
+  the caps on three marker posts. Same lesson as the daylight cart's "state the
+  sun with cast shadows", moved from shade to light: **if the lit area cannot be
+  drawn, draw the objects it lights.**
+
+  **Two converging one-pixel lines are overhead cable, not a road.** The first
+  two passes drew the road's edges as lines and the frame became a wire fan
+  meeting at a vanishing point. Edges have to be a value *gap* between two
+  masses, several pixels wide, or they are a drawing of a wire.
+
+  **Round shading patches on a snow bank are cobbles.** The first hollows were
+  round noise blobs and the bank read as a wall of stones; stretching the noise
+  along the drift (long in x, short in y) turned the same values into wind-ridges.
+  Material is the *shape* of the variation, not the amount of it.
+
+  **A one-round LCG over sequential indices is a lattice.** 170 flakes fell in
+  straight dotted diagonals because `(i*374761393 + c) % p` then one LCG step is
+  an affine map: neighbouring seeds come back in rows. A sine hash
+  (`frac(sin(x*127.1 + y*311.7) * 43758.5453)`) decorrelated them immediately.
+  Any hash used to place many objects needs the check "do the objects line up?"
+  before it needs anything else.
+
+  **What is still open:** the middle of the frame is quiet in a way I could not
+  fix in one session — the road is a plain dark lane and the two banks are
+  mirrors of each other. The next version of this subject wants a foreground
+  object *in* the lane (a drift the plough left, a fallen branch) rather than
+  more roadside posts. And the carousel of one place at six times is still the
+  one open sourcing problem.
 
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:

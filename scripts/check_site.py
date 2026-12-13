@@ -118,6 +118,8 @@ def main():
         path = os.path.join(ROOT, entry)
         if not os.path.isdir(path) or entry.startswith(".") or entry in NOT_CAROUSELS:
             continue
+        if entry == "__pycache__" or entry in {"node_modules", "scripts", "assets"}:
+            continue  # build/runtime artefacts, not pieces
         if not os.path.isfile(os.path.join(path, "index.html")):
             problems.append(f"carousel missing index.html: {entry}/ — folder has no index.html")
 

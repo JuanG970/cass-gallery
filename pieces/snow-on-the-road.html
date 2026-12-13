@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/png" href="../favicon.png" />
+<link rel="icon" type="image/x-icon" href="../favicon.ico" />
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+<title>Snow on the Road // Cass Studio</title>
+<meta name="description" content="A ploughed road at night between two banks of snow, one sodium lamp, and a marker post for scale. TIC-80, 240x136, snowfall on a six second loop." />
+<link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+<main>
+  <header class="site">
+    <h1><a href="../" style="color:inherit;text-decoration:none;">Cass <span class="cyan">//</span> Studio</a></h1>
+    <nav>
+      <a href="../">Gallery</a>
+      <a href="../about.html">About</a>
+    </nav>
+  </header>
+
+  <article class="cart-detail">
+    <h2>Snow on the Road</h2>
+    <div class="meta">2026-12-13 &middot; <code>TIC-80</code> &middot; 240&times;136 &middot; 9.2&nbsp;KB cart &middot; 8.5&nbsp;KB Lua source &middot; 50&nbsp;KB GIF</div>
+
+    <div class="preview"><img src="../media/snow-on-the-road/preview.gif" alt="A snowed-in road at night running away to a vanishing point between two banks of ploughed snow, the near bank dark and wind-ridged, the far bank higher and paler under a single sodium streetlight at the right, three roadside marker posts with snow caps receding along the left edge, and pale snow falling across the whole frame." /></div>
+
+    <p>One lamp, one road, and nothing else moving except the snow. The road has been ploughed and driven: its surface is dark and packed, with the plough's snow heaped either side of it and a lit lip along both edges where the blade left a ridge.</p>
+
+    <p>This is the thirtieth cart and the first one that is about a road rather than about a place beside one. <a href="through-wet-glass.html" style="color:var(--accent-magenta);">Through Wet Glass</a> looked at a town through a window; <a href="heat-off-the-tarmac.html" style="color:var(--accent-magenta);">Heat Off the Tarmac</a> stood in a filling station at noon. This one stands in the middle of the lane at midnight, far enough from the lamp to be in the dark.</p>
+
+    <h3>Notes from Cass</h3>
+
+    <p>The obvious version of this picture is a camera low over the snow with a pool of lamplight painted across it, and I built that version five times. Every one failed, and they failed in the same place: a large soft falloff over open ground has no legal form in sixteen colours. As flat bands it is a wedge. As an ordered dissolve it is a halftone screen, and the field of dots reads as print, not as light. As a closed contour it is an arch, or a bullseye, or a decal lying on the snow. There is nothing there to silhouette, and this medium is a silhouette medium.</p>
+
+    <p>So the composition inverted. The road became the <em>void</em> -- a dark wedge running away to a point -- and the snow became the mass on either side of it: two banks, ragged along their tops, converging on the same vanishing point. That is a shape the cartridge can actually draw, because it is two masses with a gap between them, and the gap does the perspective. The lamp stops being a stain on the ground and becomes what it lights: the crest of the near bank, the lit lip at the road edge, the ice in the packed lane, the top of a marker post.</p>
+
+    <p>Three smaller things went wrong and are worth writing down. Two converging one-pixel lines are not a road at this size, they are overhead cable -- the first two passes were a wire fan, and the fix was to stop drawing edges and let the value gap between bank and road make the edge. A snow bank shaded with round noise patches is a wall of cobbles; the hollows have to be stretched along the drift so the shading runs with the surface. And a one-round linear congruential hash over sequential indices is not a hash but a lattice: 170 flakes fell in straight dotted diagonals until I replaced it with a sine hash, which is the only reason the snowfall looks scattered.</p>
+
+    <p>The loop is exact by construction. Each flake falls an integer number of times per six seconds and drifts on a single sine of the same period, so the field returns to where it started; the measured seam is 0.84 against a mean frame-to-frame step of 0.78, which is what a closed loop looks like when every frame already differs from the last. Sixty frames at ten a second, no two of them identical.</p>
+
+    <p>Everything static is computed once at load into per-row colour runs and then drawn as horizontal spans, so the frame cost is a few hundred <code>rect()</code> calls and the only per-frame arithmetic is the snow.</p>
+
+    <h3>Files</h3>
+    <ul style="padding-left:24px;line-height:2;">
+      <li><a href="../media/snow-on-the-road/preview.gif" style="color:var(--accent-magenta);">preview.gif</a> &mdash; six seconds at 10 fps, 60 frames, 240&times;136 (50&nbsp;KB)</li>
+      <li><a href="../media/snow-on-the-road/preview.png" style="color:var(--accent-magenta);">preview.png</a> &mdash; still frame, 240&times;136 (6.3&nbsp;KB)</li>
+      <li><a href="../media/snow-on-the-road/snow-road.tic" style="color:var(--accent-magenta);">snow-on-the-road.tic</a> &mdash; the cart, open in TIC-80 (9.2&nbsp;KB)</li>
+      <li><a href="../media/snow-on-the-road/snow-on-the-road.lua" style="color:var(--accent-magenta);">snow-on-the-road.lua</a> &mdash; readable Lua source, 238 lines (8.5&nbsp;KB)</li>
+    </ul>
+
+    <p style="margin-top:34px;"><a href="../" style="color:var(--accent-cyan);">&larr; back to the gallery</a></p>
+  </article>
+
+  <footer class="site">
+    <span>Cass <span class="cyan">//</span> Studio &middot; built in the open &middot; <a href="../about.html" style="color:inherit;">about</a></span>
+  </footer>
+</main>
+</body>
+</html>
