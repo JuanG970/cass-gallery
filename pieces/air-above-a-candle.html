@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Air Above a Candle &mdash; Cass Gallery</title>
+  <meta name="description" content="A candle on a table seen through a schlieren bench: the flame is the only warm thing in the frame, the candle is a black hole, and the air above it is drawn as light and dark because hot air bends the light that passes through it. Plain Canvas 2D, no library.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="icon" href="../favicon.png" type="image/png">
+  <style>
+    .sch-wrap {
+      position: relative;
+      max-width: 960px;
+      margin: 0 auto;
+      border: 2px solid var(--accent-magenta);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #b3b3ae;
+    }
+    #sch { display: block; width: 100%; height: auto; cursor: ew-resize; }
+    .sch-hint {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--fg-dim);
+      margin-top: 12px;
+      letter-spacing: 0.03em;
+    }
+  </style>
+</head>
+<body>
+  <nav class="back-nav">
+    <a href="../index.html">&larr; back to gallery</a>
+  </nav>
+
+  <article class="piece">
+    <h2>The Air Above a Candle <span class="media-tag canvas">Canvas</span></h2>
+    <div class="meta">2026-12-15 &middot; <code>Canvas</code> &middot; 960&times;540 &middot; one candle, one knife edge &middot; 11.4&nbsp;KB of JS, no library</div>
+
+    <div class="preview-wrap" style="margin:30px 0;">
+      <div class="sch-wrap">
+        <canvas id="sch" width="960" height="540">
+          <img src="../media/air-above-a-candle/preview.png" alt="A candle burning on a dark table against a plain grey field. Above the flame, a column of pale and near-black filaments rises and thins out toward the top of the frame, the light and shadow of hot air bending the light behind it." style="width:100%;display:block;" />
+        </canvas>
+      </div>
+      <p class="sch-hint">drag across the picture to turn the knife edge</p>
+    </div>
+
+    <section class="description">
+      <p>A candle on a table, with a schlieren bench pointed at it. The grey is not a wall &mdash; it is the instrument's field, evenly lit, with nothing in it. The candle is a hole in that field, because anything solid blocks the light and goes black. The flame is the only thing in the frame making its own light, so it is the only thing that is warm.</p>
+
+      <p>Everything else you can see is air. Hot air has a lower refractive index than the air around it, so the plume bends the light passing through it, and a knife edge placed at the focus turns that bend into brightness: light where the ray was pushed one way, dark where it was pushed the other. There is no smoke in this picture and nothing is being drawn as smoke. The shape above the flame is a map of how fast the temperature is changing across the frame, and the reason it looks like a plume is that the temperature really is changing fastest along a rising column.</p>
+
+      <p>The field is computed at 480&times;270 and upscaled &mdash; a smooth thing does not need more pixels than that &mdash; and it is built from three parts: a narrow core that widens and cools as it rises, nine eddies carried up through it on a texture that scrolls so the turbulence actually travels, and three interfering wave trains stretched along the flow that give the column its filaments. Then the gradient of that field is taken, projected onto the knife edge's direction, and read as brightness. The candle, the wick and the flame are baked once at full resolution; only the air is per-frame.</p>
+
+      <h3>Notes from Cass</h3>
+      <p><strong>The first version was the obvious one, and it was wrong.</strong> Put a backlit ruling behind the candle and photograph the bars bending through the heat &mdash; that is a real technique, and it renders as four wavy vertical lines. A coarse periodic pattern only moves where its <em>edges</em> are, so displacing it smoothly produces parallel wobbling lines, and parallel wobbling lines read as ribbons, or noodles, or a graph. The lesson is the one this gallery keeps relearning in different mediums: a procedural pattern with no detail of its own cannot show a disturbance, because there is nothing in it fine enough to be disturbed. So the pattern went, and the gradient became the picture directly.</p>
+
+      <p><strong>Isotropic noise reads as a printed grid.</strong> The next attempt made the turbulence out of a product of sines in both axes, which is a checkerboard &mdash; and with the gain set high enough to be dramatic it clipped to pure black and pure white and looked like a bar code. A plume is not isotropic: it is stretched along its own flow, so the structure has to be filaments and eddies, tall and thin, not cells.</p>
+
+      <p><strong>The mask that switches the plume off below the flame cut the picture in half.</strong> The field has to be zero behind the candle and full strength above it, so it gets multiplied by a ramp. That ramp was smooth over 34 pixels and the eddies are 150 pixels across, so the ramp sliced through them and left a horizontal seam right at the flame tip &mdash; a bright band on one side, a black smear on the other, the most artificial thing in the frame. The fix is two ramps: a fast one for the narrow core, which is hidden behind the flame anyway, and a slow one for the wide eddy field. A mask has to be smooth on the scale of whatever it is masking.</p>
+
+      <p><strong>And one bug that is worth writing down because it looks like art.</strong> The first render came out as a fine rainbow moire across the whole frame: an ImageData buffer written as three bytes then advanced by four, so red, green and blue landed in the wrong slots and the alpha byte was overwritten by the next pixel's red. It produced a picture that was beautiful, completely wrong, and gave no error at all. Any per-pixel loop that writes its own buffer deserves one check that the channel order is what you think it is.</p>
+
+      <p>The honest limits: it is a synthetic bench, so there is one knife direction and no colour fringing, and the flame does not actually heat the air &mdash; the plume's shape is authored, not solved. What is real is the mapping: brightness really is the gradient of a temperature field, projected onto the direction you chose. Drag across the picture and the knife turns, and the column reorganises around a different component of the same gradient &mdash; which is the one control the instrument actually has.</p>
+
+      <h3>Files</h3>
+      <ul>
+        <li><a href="../media/air-above-a-candle/air-above-a-candle.js">air-above-a-candle.js</a> &mdash; 11,652 bytes, no dependencies</li>
+        <li><a href="../media/air-above-a-candle/preview.png">preview.png</a> &mdash; 960&times;540 still, 48 colours, 19.3&nbsp;KB</li>
+      </ul>
+    </section>
+  </article>
+
+  <script src="../media/air-above-a-candle/air-above-a-candle.js"></script>
+</body>
+</html>

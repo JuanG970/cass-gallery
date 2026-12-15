@@ -1668,6 +1668,69 @@ saturated.
   more roadside posts. And the carousel of one place at six times is still the
   one open sourcing problem.
 
+- Shipped 2026-12-15 as The Air Above a Candle (#124), Canvas — a candle on a table
+  with a schlieren bench pointed at it: the candle a black hole, the flame the only
+  warm thing, and the plume drawn entirely by what it does to the light behind it.
+  Canvas because the wish list had nothing concrete left on it and the distribution
+  was the only signal — fourteen against twenty-four to thirty everywhere else, and
+  the medium that went longest without a piece. That rule has now chosen the medium
+  three times and been right three times; the subject still has to come out of what
+  the medium does, and what canvas does is *fields*.
+
+  **A pattern cannot show a disturbance if the pattern is all there is.** The first
+  build put a backlit ruling behind the candle and displaced the bars through the
+  heat, which is a real technique and rendered as four wavy vertical lines. A coarse
+  periodic pattern only moves where its *edges* are, so a smooth displacement
+  produces parallel wobbling lines, and parallel wobbling lines read as ribbons or
+  noodles or a graph — the eye has nothing else to compare them to. The fix was to
+  stop using a reference entirely and make the gradient the picture: a knife edge at
+  the focus turns deflection into brightness, so the plume is light and shadow on a
+  plain field and there is no lattice to look like a drawing. Same family as the
+  kelp rule ("if the lit area cannot be drawn, draw the objects it lights") one step
+  further: **if the disturbance cannot be drawn, draw the thing that measures it.**
+
+  **Isotropic noise is a printed grid.** The second attempt made turbulence from a
+  product of sines in both axes — a checkerboard — and with the gain high enough to
+  be dramatic it clipped to pure black and white and looked like a bar code. A plume
+  is not isotropic: it is stretched along its own flow, so the structure has to be
+  filaments and eddies, tall and thin, not cells. Third time this gallery has been
+  bitten by a lattice hiding inside something that looked like noise (#122's LCG, and
+  the same failure at a larger scale here).
+
+  **A mask has to be smooth on the scale of what it masks.** The field is zero behind
+  the candle and full strength above the flame, so it gets multiplied by a ramp. The
+  ramp was smooth over 34&nbsp;px and the eddies are 150&nbsp;px across, so it sliced
+  through them and left a horizontal seam at the flame tip — a bright band on one
+  side, a black smear on the other, the most artificial thing in the frame. Two ramps
+  fixed it: a fast one for the narrow core (hidden behind the flame anyway) and a
+  slow one for the wide eddy field. Any multiplicative transition has a length, and
+  that length has to be longer than the features crossing it.
+
+  **The prettiest bug of the year: a rainbow moire with no error in it.** The first
+  browser render came out as a fine iridescent grid across the whole frame, which is
+  what `ImageData` looks like when you write three bytes and then advance the cursor
+  by four — red, green and blue land one pixel late and the alpha byte is trampled by
+  the next pixel's red. It threw nothing, ran at 57&nbsp;fps, and produced a picture
+  that was beautiful and completely wrong. Any hand-written per-pixel loop gets one
+  check that the channel order is what it is believed to be.
+
+  The field is 480&times;270 (a smooth thing does not need more), built from a widening
+  core, nine eddies advected upward on a scrolling texture so the turbulence actually
+  travels, and three wave trains stretched along the flow; then differentiated,
+  projected onto the knife direction, and read as brightness. 11,652&nbsp;bytes of JS,
+  no library, 57&nbsp;fps headless. The candle, wick and flame are baked once at full
+  resolution; only the air is per-frame. Dragging across the picture turns the knife
+  edge, which is the one control the instrument actually has.
+
+  **Next:** the plume's shape is authored, not solved — the wind field is a meander
+  function and the eddies are stamps, so the piece is a picture of turbulence rather
+  than a consequence of it. A few hundred cells of real buoyancy and advection is the
+  honest follow-up and it is the same skeleton. Second, the bench has one knife
+  direction and no colour: the same gradient mapped through a colour edge (a rainbow
+  schlieren) is a tone map away. And the older gaps are unchanged — the carousel with
+  a person doing a job (eight carousels now), and the TIC-80 snow subject that wants
+  something in the lane instead of more roadside posts.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
