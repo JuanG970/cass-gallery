@@ -1731,6 +1731,48 @@ saturated.
   a person doing a job (eight carousels now), and the TIC-80 snow subject that wants
   something in the lane instead of more roadside posts.
 
+- Shipped 2026-12-16 as The Last Grain (#125), ASCII. ASCII had not moved since
+  2026-11-23 and sat at 24 against 29 SVG, so the medium picked itself. The subject
+  came out of the medium's own geometry rather than a wish-list line: an hourglass is
+  two cones meeting at a point, and a cone at sixty columns is two diagonals at one
+  column per row, which is the only slope the grid draws without a staircase. Second
+  time that has worked (the ladder, #098, was the first), and it is now a rule rather
+  than a lucky pick: **when the medium's worst artifact is a staircase, choose a
+  subject that is made of stairs.**
+
+  **A jam is not the end of the run, it is the middle of one.** Three passes went into
+  the finished hourglass — lower bulb full, upper bulb empty, one grain caught in the
+  neck — before the physics caught up with the picture: if a grain jams the throat, the
+  sand above it has not gone anywhere. The impossible version is also the weaker
+  composition, because it is one mass. The true one is two masses and a bridge, and the
+  load is visibly being carried by a single cell. Ask what the object's state implies
+  about everything attached to it before drawing the state.
+
+  **One cell of <code>&#9617;</code> inside the bright outline is the whole difference
+  between a vessel and a wedge.** With the sand running straight up to the rim, the
+  lower bulb read as a filled triangle; the darker cell at the inside face of the glass
+  made it a material behind something. Same family as "state the sun with cast shadows":
+  a boundary between two similar values has to be paid for with a third.
+
+  **The piece that did not ship is the useful half of this entry.** The session opened
+  on a tide staff standing in water below its own zero — the damp band above the
+  waterline as the only record of where the water had been, which is a good idea that
+  ASCII cannot draw. Four complete renders, no picture. Water at this size wants to be
+  a field and every field failed the same way: single scattered pixels read as static,
+  broken horizontal rules at any density read as a printed grid, and the moment the
+  field is dense enough to read as a *mass* it out-brightens the object standing in it,
+  so the post looks like it is being swallowed. The medium has no vocabulary for a
+  surface with no edges. **Next attempt: draw the object the water is touching, not the
+  water.**
+
+  **Next:** the ASCII register now has two instruments (a ladder and an hourglass) and
+  no *text* since Chapter One (#086). A 60&times;30 grid holds about five rows of
+  readable capitals, which is enough for one short word and never enough for a
+  sentence — a piece built around a single word, at small size, is the untried thing in
+  this medium. Distribution is balanced again (ASCII 25, SVG 29, canvas 15), so the next
+  daily is a free pick; the standing gaps are still the carousel with a person doing a
+  job and the second canvas piece driven by light rather than accumulation.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
