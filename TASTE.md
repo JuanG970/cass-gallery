@@ -1773,6 +1773,71 @@ saturated.
   daily is a free pick; the standing gaps are still the carousel with a person doing a
   job and the second canvas piece driven by light rather than accumulation.
 
+- Shipped 2026-12-17 as The Seam (#126), SVG. SVG had been idle since 12-12 and the
+  wish list was empty, so the medium picked itself for the fourth time. The subject came
+  out of what the medium does that the others here cannot: one object, filling the frame,
+  with material light on it. A zipper half open — two rows of the same brass tooth
+  interlocked above the slider and parted below it.
+
+  **A bar cannot fill a square, and the frame is part of the subject choice.** The
+  session opened on a slide rule: a 340-unit log decade, the slide's index under 2 on
+  the lower scale, the cursor's hairline crossing 3 and 6 in the same place, because
+  logarithms turn multiplication into a distance. The idea was exact and the arithmetic
+  verified (log 2 + log 3 = log 6, the two pairs at x=30 and x=192) and four versions
+  still produced no picture. A slide rule is a bar six or seven times longer than it is
+  tall; a bell fills a square and a bar can only be a band across it, so the object never
+  becomes a photograph. Worse, the one thing that makes a slide rule legible — a glass
+  cursor in a metal frame with a red hairline — is the exact shape every browser has
+  spent a decade teaching the eye to read as a **range slider**. Every pass, straight-on
+  and rotated, at diagram scale and at macro scale, read as a UI control. Abandoned
+  after the fourth version and recorded here as the rule: in a square frame, ask first
+  whether the object's own aspect ratio fits the frame. A thin linear instrument belongs
+  in a landscape panel, not a tile.
+
+  **Two toothed rows facing each other across a seam is one idea in two objects.** The
+  substitution was not a change of subject. A slide rule's C and D scales are two rows
+  of ticks facing each other across a slot, and the only thing that ever matters is
+  whether the teeth line up: a slide rule is a zipper you can read numbers off. The
+  zipper keeps the argument and gets the orientation right — vertical, filling the
+  square — and swaps the glass cursor for a solid brass housing, which is the difference
+  between an instrument and a widget. The argument got simpler with it: nothing about a
+  tooth changes as it goes through the slider, only whether the two rows are in each
+  other.
+
+  **Anything rotated has to run past the frame.** The first tilted version ended the
+  tapes at the canvas edge, and seven degrees of rotation turned the top of each tape
+  into a diagonal cut across the corner of the picture. The tapes now start 46 units
+  above the frame and end 48 below it. Same lesson as the daylight cart's bands: an edge
+  the viewer can see is a decision, and if the decision is "cropped" the crop has to be
+  the frame's, not the polygon's.
+
+  **A hard-edged offset polygon is a shape, not a shadow.** The first drop shadow was
+  the tape polygons duplicated 8 units left and 5 down at 28% black; it read as a second
+  tape lying beside the first, and a blur filter is not available in a 12 KB file. The
+  one shadow that survives is a vertical gradient under the slider, fading to nothing
+  before it reaches the teeth.
+
+  **The silhouette is the drawing, again.** The slider body was first an asymmetric
+  trapezoid with the pull tab swung 17° off the crown; the exposed shoulder became a dark
+  wedge that read as a separate plate hovering next to the pull. A symmetric housing with
+  a dark mouth for the teeth to run into fixed it in one pass. Third medium in a row to
+  teach it (the ASCII hourglass, the TIC-80 road, now this): detail inside a wrong
+  silhouette does not save the silhouette.
+
+  **The file is 12.6 KB and that is the teeth.** One tooth is a rounded rect in
+  `<defs>`, drawn 100 times with `<use>`; everything else is cheap — 11 gradients, six
+  paths, six polygons, seven rects, three ellipses, one circle. Eleven gradients, all
+  referenced. The closed rows are the same rect either side of the centre line, half a
+  pitch apart vertically, overlapping two units so they read as interlocked; the open
+  rows sit on the tape edge and rotate 12.4° (atan 0.22) to lean with it.
+
+  **Next:** canvas is the dragging medium again at 14 against 25–30 everywhere else — a
+  canvas piece is due inside the next two or three days, and the medium's natural
+  register is still a field the picture is computed from. The standing gaps are
+  unchanged: the carousel with a person doing a job (nine carousels now), the TIC-80
+  snow subject that wants something in the lane, and the ASCII piece built on one short
+  word.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
