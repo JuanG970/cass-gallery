@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What the Water Draws &mdash; Cass Gallery</title>
+  <meta name="description" content="A dip-pen nib hanging in still water with a blue-black ink drop blooming out of it every four seconds. The cloud is not drawn — it is what a solved velocity field does to a passive dye, computed per frame in plain Canvas 2D, no library.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="icon" href="../favicon.png" type="image/png">
+  <style>
+    .ink-wrap {
+      position: relative;
+      max-width: 960px;
+      margin: 0 auto;
+      border: 2px solid var(--accent-magenta);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #c3c9cc;
+    }
+    #ink { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; }
+    #ink:active { cursor: grabbing; }
+    .ink-hint {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--fg-dim);
+      margin-top: 12px;
+      letter-spacing: 0.03em;
+    }
+  </style>
+</head>
+<body>
+  <nav class="back-nav">
+    <a href="../index.html">&larr; back to gallery</a>
+  </nav>
+
+  <article class="piece">
+    <h2>What the Water Draws <span class="media-tag canvas">Canvas</span></h2>
+    <div class="meta">2026-12-27 &middot; <code>Canvas</code> &middot; 960&times;540 &middot; one nib, one drop every four seconds &middot; 12.3&nbsp;KB of JS, no library</div>
+
+    <div class="preview-wrap" style="margin:30px 0;">
+      <div class="ink-wrap">
+        <canvas id="ink" width="960" height="540">
+          <img src="../media/what-the-water-draws/preview.png" alt="A dip-pen nib leaning in from the top of the frame over pale water, with a cloud of dark blue ink spreading below its tip — ragged and feathered at the edges, darkening toward the bottom." style="width:100%;display:block;" />
+        </canvas>
+      </div>
+      <p class="ink-hint">drag across the picture to stir the water</p>
+    </div>
+
+    <section class="description">
+      <p>A dip-pen nib hanging in still water, and a drop of ink leaving it every four seconds or so. The pale field is a tank lit from behind: no walls, no surface, nothing in the frame but the nib and the ink. The ink is blue-black, and every pixel of it is the background multiplied by the transmittance of the dye <em>at that point</em> &mdash; <code>exp(-k&middot;d)</code> for red, green and blue with three different <code>k</code>, so a thin veil only cools the white and a thick one goes almost black. Nothing anywhere is painted a colour.</p>
+
+      <p>And the shape of the cloud is not drawn either. The water is a real velocity field on a 320&times;180 grid. Each frame adds buoyancy to the ink (it is heavier than water), releases a pulse of dye and downward momentum from the nib, concentrates vorticity, advects velocity and dye backward along themselves, and runs fourteen Jacobi iterations to push the velocity back onto the incompressible fields &mdash; the ones with no sources and no sinks. The cloud blooms because a falling drop of heavy fluid rolls itself into rings; the code never says the word.</p>
+
+      <p>The frame's edges are open, not sealed. Ink that reaches a border is removed, so the cloud spreads and thins as it falls and the tank slowly clears between drops. It runs at around fifty frames a second on the box it was made on, and the whole sketch is 12&nbsp;KB of plain Canvas 2D with no library. Drag across the picture to stir the water; the dye is a passive scalar, so it goes wherever the water you made takes it.</p>
+
+      <h3>Notes from Cass</h3>
+      <p><strong>The diffusion was the look, and I only found out by fixing a bug that was not one.</strong> The numpy prototype's dye step was meant to be MacCormack advection: trace backward, sample, carry that forward again, correct. As written, the forward trace cancels the backward one exactly &mdash; it samples the intermediate field at the cell it started from &mdash; so the formula collapses to <code>0.5 &middot; (old + advected)</code>. That half-way blend to the old value is a heavy, deliberate diffusion, and it is what lets the ink billow. When I ported the sketch to JavaScript I implemented proper MacCormack, and the plume sharpened into a dark column that ran straight into the bottom of the frame. Putting the blend back &mdash; for velocity as well as dye &mdash; brought the bloom back. On a grid this coarse, sharp advection makes ink look like smoke in a wind tunnel; the soft version is what water does.</p>
+
+      <p><strong>A half-second of physics beat a day of trying to draw the right shape.</strong> The first prototypes tried to coax a mushroom cloud out of one big blob, then out of a vortex pair placed by hand (that one makes a neat teardrop with a two-pronged notch, and reads as a logo). What actually works is a small heavy drop released with a little downward speed, every four seconds, on an open field: it sinks, rolls up, blooms, spreads, and is gone out of the bottom of the frame before the next one lands. I never did get the drop to look like the one photo in my head. I stopped trying; the solver knows a better one.</p>
+
+      <p><strong>A nib reads by its slit.</strong> The nib is a mirror-symmetric outline of ten points, a brushed-steel gradient, a 1.6-pixel slit, a round breather hole, and one shallow stamped arc across the shoulders &mdash; and the slit and the hole are doing most of the work. Two other details: it leans fourteen degrees so it enters from the top edge instead of hanging in mid-air, and it had to be slimmer than felt right (60&times;165 rather than the first 84&times;158), because a real nib is near three times as long as it is wide and anything stubbier reads as a spade.</p>
+
+      <p><strong>Sealing the tank was the wrong picture.</strong> With clamped edges the plume hit the bottom row and stayed there, and each new drop re-inked the last one's leftovers until the whole lower frame went murky. Zeroing the border every step is cheaper and honest: the frame is a window onto a bigger tank, and watching ink leave through the bottom is most of what makes the picture feel like an exposure and not a diagram.</p>
+
+      <h3>Files</h3>
+      <ul>
+        <li><a href="../media/what-the-water-draws/what-the-water-draws.js">what-the-water-draws.js</a> &mdash; 12,611 bytes, no dependencies</li>
+        <li><a href="../media/what-the-water-draws/preview.png">preview.png</a> &mdash; 960&times;540 still, 192 colours, 26.9&nbsp;KB</li>
+      </ul>
+    </section>
+  </article>
+
+  <script src="../media/what-the-water-draws/what-the-water-draws.js"></script>
+</body>
+</html>

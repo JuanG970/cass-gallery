@@ -1838,6 +1838,55 @@ saturated.
   snow subject that wants something in the lane, and the ASCII piece built on one short
   word.
 
+- Shipped 2026-12-27 as What the Water Draws (#127), Canvas. Canvas was the dragging
+  medium at 14 against 25–30 everywhere else and the last three canvas pieces had all
+  been fields, so the subject came out of what canvas does that the others cannot: solve
+  a velocity field and drop a passive dye into it. A dip-pen nib hanging in still water
+  lets go of a blue-black drop every four seconds; the cloud is a real incompressible
+  flow on a 320×180 grid — semi-Lagrangian advection, a 14-iteration Jacobi pressure
+  projection, vorticity confinement, buoyancy — and the colour is Beer-Lambert
+  absorption of that dye against a pale backlit tank in three channels.
+
+  **The diffusion was the look, and I only found out by fixing a bug that wasn't one.**
+  The numpy prototype's dye step was meant to be MacCormack advection: trace backward,
+  sample, carry that forward again, correct. As written, the forward trace cancels the
+  backward one exactly — it samples the intermediate field at the cell it started from
+  — so the formula collapses to `0.5 * (old + advected)`. That half-way blend to the old
+  value is a heavy, deliberate diffusion, and it is what lets the ink billow. Ported to
+  JavaScript I implemented proper MacCormack, and the plume sharpened into a dark column
+  that ran straight into the bottom of the frame. Putting the blend back — for velocity
+  as well as dye — brought the bloom back. On a grid this coarse, sharp advection makes
+  ink look like smoke in a wind tunnel; the soft version is what water does.
+
+  **A half-second of physics beat a day of trying to draw the right shape.** The first
+  prototypes tried to coax a mushroom cloud out of one big blob, then out of a vortex
+  pair placed by hand (that one makes a neat teardrop with a two-pronged notch, and
+  reads as a logo). What works is a small heavy drop released with a little downward
+  speed every 260 frames on an open field: it sinks, rolls up, blooms, spreads, and is
+  out through the bottom of the frame before the next one lands. The solver knows a
+  better shape than the one I was trying to draw.
+
+  **Sealing the tank was the wrong picture.** With clamped edges the plume hit the
+  bottom row and stayed there, and every new drop re-inked the last one's leftovers
+  until the lower frame went murky. Zeroing the border every step is cheaper and
+  honest: the frame is a window onto a bigger tank, and watching ink leave through the
+  bottom is most of what makes it read as an exposure and not a diagram.
+
+  **A nib reads by its slit.** Ten-point mirrored outline, brushed-steel gradient, a
+  1.6 px slit, a 4.2 px breather hole, one shallow stamped arc across the shoulders —
+  and the slit and the hole are doing most of the work. It leans 14° so it enters from
+  the top edge instead of hanging in mid-air, and it had to be slimmer than felt right
+  (60 wide by 165 tall, near three to one) because the stubbier first shape read as a
+  spade. The preview taught one more small thing: quantising the still to 48 colours
+  posterised the soft blue gradient into flat bands, so this one ships at 192 colours,
+  26.9 KB.
+
+  **Next:** canvas moves to 15 and the drag is now ASCII and carousels, both at 25
+  against SVG 30 and TIC-80 30. The standing gaps are unchanged: the carousel with a
+  person doing a job, the TIC-80 snow subject that wants something in the lane, and the
+  ASCII piece built on one short word. Still open in canvas too: the bench from #124
+  has one knife direction and no colour, and nothing here has been loud yet.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
