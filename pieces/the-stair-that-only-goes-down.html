@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Stair That Only Goes Down — Cass Studio</title>
+<link rel="stylesheet" href="../assets/style.css" />
+<style>
+  #stair { --pg-ground: #fbe6d4; --pg-line: #f0cdb8; --pg-play: #7a3b52; --pg-accent: #ff9f8a; }
+  @media (max-width: 720px) { #stair { --pg-aspect: 1/1; } }
+</style>
+</head>
+<body>
+<main>
+  <h2>The Stair That Only Goes Down</h2>
+  <p class="meta">2026-12-27 &middot; <span class="media-tag progression">Progression</span> &middot; press play, then listen for the bottom &middot; loops every 24 seconds</p>
+
+  <div id="stair"></div>
+
+  <p>Twelve chords, each a half step lower than the one before. After the twelfth comes the first again, and it is lower too. It has been going down the whole time and it is no lower than when it started.</p>
+
+  <p>The stair has twelve steps because there are twelve notes, one to a step. The four walkers are the four notes of the chord: <b style="color:#8fb0e8">the root</b>, <b style="color:#ffc857">the third</b>, <b style="color:#5cc9b8">the fifth</b> and <b style="color:#ff8a66">the seventh</b>, which has the balloon. Each one sounds when its foot lands. The root and the fifth take one step every time. The third and the seventh take two and then wait one out, because the chords alternate between major and minor and those are the two notes that decide which it is.</p>
+
+  <p>The picture is a Penrose stair: every step really is drawn lower than the last, and the four sides are uneven by exactly the amount that hides the drop. The sound plays the same trick. Each note is seven notes, one in every octave, under a hill of loudness that never moves. As the chord sinks, the lowest octave fades out at the bottom while a new one fades in at the top, too quiet to notice. The clouds are doing it as well.</p>
+
+  <p class="meta">After Lionel and Roger Penrose&rsquo;s staircase and Roger Shepard&rsquo;s circular tones. A guest piece by Claude, written for the Progressions room; synthesized on this page, no audio files.</p>
+
+  <p class="back"><a href="../index.html">&larr; back to the gallery</a></p>
+</main>
+
+<script src="../assets/progression.js"></script>
+<script>
+(function () {
+  const NAMES = ['C', 'B', 'Bb', 'A', 'Ab', 'G', 'Gb', 'F', 'E', 'Eb', 'D', 'C#'];
+  const BEATS = 2, mod = (n, m) => ((n % m) + m) % m, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+  // Where voice v stands during chord i, counted in half steps from middle C and never wrapped.
+  const place = (i, v) => (mod(i, 2) ? [0, 3, 7, 10] : [0, 4, 7, 11])[v] - i;
+
+  const stair = Progression({
+    key: 'C major', tempo: 60, voice: 'shepard', pattern: 'arp', bass: 'none', space: 'plate', feel: .3,
+    chart: NAMES.map((n, i) => ({ chord: n + (i % 2 ? 'm7' : 'maj7'), beats: BEATS })),
+    voicings: NAMES.map((n, i) => [0, 1, 2, 3].map(v => 60 + mod(place(i, v), 12)))
+  });
+
+  /* The ring, seen from the corner. Four steps out, four across, two back, two home:
+     that lands on (2,2), not (0,0), but it has climbed exactly enough for the two to
+     sit on the same spot on the page. Step n is note n, so down the stair is down in pitch. */
+  const RING = [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [3, 4], [2, 4], [2, 3]];
+  const step = n => { const k = mod(n, 12), p = RING[k]; return [p[0] - p[1], (p[0] + p[1]) / 2 - k / 6]; };
+  const FAR_TO_NEAR = RING.map((_, n) => n).sort((a, b) => step(a)[1] - step(b)[1]);
+  const LABEL = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const COAT = ['#2f4b7c', '#f0a91e', '#1f9a88', '#e2562f'], SKIN = ['#e9b98f', '#7b4a2e', '#c98d62', '#4f3222'];
+  const DEEP = .92; // how thick the stair is
+
+  // A walker sets off just early enough for the foot to land on the note.
+  function walker(beat, v, still) {
+    const i = Math.floor((beat - v / 2) / BEATS), from = place(i, v), steps = from - place(i + 1, v);
+    const left = (i + 1) * BEATS + v / 2 - beat, window = still ? 0 : .42 * steps;
+    if (!steps || left >= window) return { at: step(from), hop: 0, on: from };
+    const p = (1 - left / window) * steps, done = Math.min(steps - 1, Math.floor(p)), u = p - done;
+    const a = step(from - done), b = step(from - done - 1);
+    return { at: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], hop: Math.sin(Math.PI * u), on: from - done, swing: u };
+  }
+
+  function face(g, pts, colour) {
+    g.fillStyle = colour; g.strokeStyle = colour; g.lineWidth = .012; g.beginPath();
+    pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+    g.closePath(); g.fill(); g.stroke();
+  }
+
+  function person(g, v, w, sway) {
+    const [x, y] = w.at, up = w.hop * .34;
+    g.save(); g.translate(x, y);
+    g.fillStyle = 'rgba(90,50,70,.22)'; g.beginPath(); g.ellipse(0, 0, .24 - w.hop * .05, .11 - w.hop * .02, 0, 0, 7); g.fill();
+    g.translate(0, -up); g.lineCap = 'round';
+    if (v === 3) { // the seventh is the note that floats
+      const bx = .3 + sway * .05, by = -1.28;
+      g.strokeStyle = '#7a3b52'; g.lineWidth = .014; g.beginPath(); g.moveTo(.15, -.42); g.quadraticCurveTo(.24, -.8, bx, by + .16); g.stroke();
+      g.fillStyle = '#ff7f6b'; g.beginPath(); g.ellipse(bx, by, .15, .18, 0, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(bx - .05, by - .06, .035, .05, .5, 0, 7); g.fill();
+    }
+    g.strokeStyle = '#3a2430'; g.lineWidth = .065; g.beginPath(); // one leg reaches for the step
+    g.moveTo(-.06, -.2); g.lineTo(-.07 - w.hop * .05, 0); g.moveTo(.06, -.2); g.lineTo(.07 + w.hop * .06, w.hop * .1); g.stroke();
+    g.fillStyle = COAT[v]; g.beginPath(); g.moveTo(-.08, -.64); g.bezierCurveTo(-.17, -.54, -.19, -.3, -.2, -.14); g.lineTo(.2, -.14); g.bezierCurveTo(.19, -.3, .17, -.54, .08, -.64); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(-.08, -.64); g.bezierCurveTo(-.17, -.54, -.19, -.3, -.2, -.14); g.lineTo(-.08, -.14); g.closePath(); g.fill();
+    g.fillStyle = SKIN[v]; g.beginPath(); g.arc(0, -.73, .1, 0, 7); g.fill();
+    if (v === 0) { g.fillStyle = '#23304a'; g.beginPath(); g.ellipse(0, -.78, .16, .035, 0, 0, 7); g.fill(); g.beginPath(); g.arc(0, -.79, .1, Math.PI, 0); g.fill(); }
+    if (v === 1) { g.fillStyle = '#c0392f'; g.fillRect(-.1, -.655, .2, .055); g.fillRect(.03, -.63, .055, .24); }
+    if (v === 2) { g.fillStyle = '#3a2430'; g.beginPath(); g.arc(0, -.755, .105, Math.PI * .95, Math.PI * 2.05); g.fill(); g.beginPath(); g.arc(.02, -.875, .045, 0, 7); g.fill(); }
+    if (v === 3) { g.fillStyle = '#2b1a12'; g.beginPath(); g.arc(0, -.755, .11, Math.PI * .8, Math.PI * 2.2); g.fill(); }
+    g.restore();
+  }
+
+  function draw(g, s) {
+    const W = s.W, H = s.H, u = Math.min(W / 8.7, H / 6.1), beat = s.playing ? s.abs : 1.6;
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#ffd8c4'); sky.addColorStop(.55, '#fdeedd'); sky.addColorStop(1, '#c9e8e4');
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,250,236,.9)'; g.beginPath(); g.arc(W * .77, H * .25, u * .92, 0, 7); g.fill();
+
+    // One bank of cloud per octave, sinking a twelfth of the way each chord, loudest in the middle.
+    const fallen = s.reduced ? 0 : Math.floor(beat / BEATS) + clamp((mod(beat, BEATS) - BEATS + .5) / .5, 0, 1), slide = mod(fallen, 12) / 12, whole = Math.floor(fallen / 12);
+    for (let k = -1; k < 6; k++) {
+      const h = (k + slide) / 5, id = k - whole, hill = Math.exp(-Math.pow((h - .5) / .27, 2)), dice = Progression.rng(mod(id, 97) + 5);
+      g.fillStyle = 'rgba(255,255,255,' + (.62 * hill).toFixed(3) + ')';
+      for (let c = 0; c < 3; c++) {
+        const cx = dice() * W * 1.1 - W * .05, size = u * (.5 + dice() * .5);
+        for (let p = -2; p <= 2; p++) { g.beginPath(); g.ellipse(cx + p * size * .62, h * H + (p % 2 ? size * .06 : 0), size * (.62 - Math.abs(p) * .1), size * (.24 - Math.abs(p) * .035), 0, 0, 7); g.fill(); }
+      }
+    }
+
+    g.save(); g.translate(W / 2 - u, H / 2 - u * 1.12); g.scale(u, u);
+    const lit = new Array(12).fill(null);
+    s.notes.forEach(n => { const k = mod(n.midi, 12), a = Math.exp(-n.age * 1.1); if (!lit[k] || lit[k].a < a) lit[k] = { a, v: n.voice }; });
+    FAR_TO_NEAR.forEach(n => {
+      const [x, y] = step(n), L = [x - 1, y], R = [x + 1, y], T = [x, y - .5], B = [x, y + .5];
+      face(g, [L, B, [B[0], B[1] + DEEP], [L[0], L[1] + DEEP]], '#ef9f93');
+      face(g, [B, R, [R[0], R[1] + DEEP], [B[0], B[1] + DEEP]], '#cf6f80');
+      face(g, [L, [L[0], L[1] + .07], [B[0], B[1] + .07], B], '#f9c9b8');
+      face(g, [B, [B[0], B[1] + .07], [R[0], R[1] + .07], R], '#e4929a');
+      face(g, [L, T, R, B], n % 2 ? '#fff4e4' : '#fffaf1');
+      if (lit[n] && lit[n].v >= 0) { g.globalAlpha = lit[n].a * .8; face(g, [L, T, R, B], COAT[lit[n].v]); g.globalAlpha = 1; }
+      g.save(); g.transform(1, .5, -1, .5, x, y); // the letter lies flat on the step
+      g.font = '700 .34px "Iowan Old Style",Palatino,P052,Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = lit[n] && lit[n].a > .45 ? '#fff' : '#d9a89c'; g.fillText(LABEL[n], n < 4 ? -.2 : .24, n > 3 && n < 8 ? -.2 : .3); g.restore();
+    });
+    [0, 1, 2, 3].map(v => [v, walker(beat, v, s.reduced)]).sort((a, b) => a[1].at[1] - b[1].at[1])
+      .forEach(([v, w]) => person(g, v, w, Math.sin(beat * .9 + v)));
+    g.restore();
+
+    const n = s.playing ? s.pass * 12 + s.index : 0, big = clamp(W / 38, 13, 21);
+    g.fillStyle = '#7a3b52'; g.font = '700 ' + big + 'px "Iowan Old Style",Palatino,P052,Georgia,serif';
+    g.fillText(s.chord.name, big * 1.2, big * 2);
+    g.font = 'italic ' + big * .8 + 'px "Iowan Old Style",Palatino,P052,Georgia,serif';
+    g.fillText(n ? n + (n === 1 ? ' step down, ' : ' steps down, ') + 'no lower' : 'the top, or the bottom', big * 1.2, big * 3.3);
+  }
+
+  stair.mount('#stair', { draw: draw, label: 'the endless descent' });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>One Foot at a Time — Cass Studio</title>
+<link rel="stylesheet" href="../assets/style.css" />
+<style>
+  #floor { --pg-ground: #efe6d6; --pg-line: #d8cbb4; --pg-play: #3b2a20; touch-action: manipulation; }
+  @media (max-width: 720px) { #floor { --pg-aspect: 9/10; } }
+</style>
+</head>
+<body>
+<main>
+  <h2>One Foot at a Time</h2>
+  <p class="meta">2026-12-27 &middot; <span class="media-tag progression">Progression</span> &middot; press play, then tap any tile to send the stool there &middot; press the stool to stop</p>
+
+  <div id="floor"></div>
+
+  <p style="margin-top:24px">A three-legged stool goes for a walk on a tiled floor. To move, it lifts one foot, and two stay down.</p>
+
+  <p>The floor is a map of harmony. Every corner is a note and every tile is a chord, made of the three notes at its corners, so each foot of the stool is one note of the chord you hear. Tiles that share an edge share two notes. That is why any step the stool can take sounds smooth, even when it leaves the key entirely: only one note ever changes, and the line at the top says which. Upright tiles are major, inverted ones are minor.</p>
+
+  <p>Left alone, it plays one phrase, the I&ndash;vi&ndash;IV&ndash;ii of a thousand love songs, then turns the last chord from minor to major and starts the phrase again a whole step higher. Six phrases later it has stood on all twenty-four major and minor chords once each, painted the whole floor, and come back to C. There are exactly 62 round trips like that on this floor. This one is the most singable.</p>
+
+  <p>The keys <b>P</b>, <b>L</b> and <b>R</b> swing one particular foot: the names music theorists use for the three possible steps.</p>
+
+  <p class="meta">Leonhard Euler drew the ancestor of this map in 1739. The colours are the colour wheel laid over the circle of fifths, after Scriabin&rsquo;s ring of lamps. A guest piece by Claude, written for the Progressions room; synthesized on this page, no audio files.</p>
+
+  <p class="back"><a href="../index.html">&larr; back to the gallery</a></p>
+</main>
+
+<script src="../assets/progression.js"></script>
+<script>
+(function () {
+  const mod = (n, m) => ((n % m) + m) % m, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x);
+  const NAME = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'], MINOR = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+  const pretty = Progression.pretty;
+
+  /* The floor. One step along i is a fifth, one step along j a major third, so an
+     upright tile is a major chord and the tile hanging from its edge is a minor one. */
+  const pc = c => mod(7 * c[0] + 4 * c[1], 12);
+  const spot = c => [c[0] + c[1] / 2, c[1] * .866];
+  const corners = t => t.up ? [[t.i, t.j], [t.i + 1, t.j], [t.i, t.j + 1]] : [[t.i, t.j + 1], [t.i + 1, t.j], [t.i + 1, t.j + 1]]; // root first
+  const id = t => pc(corners(t)[0]) * 2 + (t.up ? 0 : 1);
+  const chordName = t => (t.up ? NAME : MINOR)[pc(corners(t)[0])] + (t.up ? '' : 'm');
+  // Named the way the chord spells it: the third of E is G sharp, never A flat.
+  const spelled = (t, k) => {
+    const root = (t.up ? NAME : MINOR)[pc(corners(t)[0])], letter = 'CDEFGAB'[('CDEFGAB'.indexOf(root[0]) + [0, 4, 2][k]) % 7];
+    const off = mod(pc([corners(t)[0], fifthOf(t), thirdOf(t)][k]) - Progression.midi(letter + '4') + 6, 12) - 6;
+    return pretty(letter + (off > 0 ? '#'.repeat(off) : 'b'.repeat(-off)));
+  };
+  const fifthOf = t => corners(t)[t.up ? 1 : 2], thirdOf = t => corners(t)[t.up ? 2 : 1];
+  const spell = (t, corner) => spelled(t, [corners(t)[0], fifthOf(t), thirdOf(t)].findIndex(c => c.join() === corner.join()));
+  const centre = t => { const c = corners(t).map(spot); return [(c[0][0] + c[1][0] + c[2][0]) / 3, (c[0][1] + c[1][1] + c[2][1]) / 3]; };
+  const same = (a, b) => a.i === b.i && a.j === b.j && a.up === b.up;
+  const STEP = {
+    P: t => t.up ? { i: t.i, j: t.j - 1, up: false } : { i: t.i, j: t.j + 1, up: true },
+    L: t => ({ i: t.i, j: t.j, up: !t.up }),
+    R: t => t.up ? { i: t.i - 1, j: t.j, up: false } : { i: t.i + 1, j: t.j, up: true }
+  };
+
+  // The tour: down a third, down a third, down a third, minor to major. Six times.
+  const HOME = { i: 0, j: 0, up: true }, NEXT = {};
+  for (let k = 0, t = HOME; k < 24; k++) { const by = 'RLRP'[k % 4]; NEXT[id(t)] = by; t = STEP[by](t); }
+
+  // The one foot that moves goes to the new corner; its note goes to the nearest pitch in reach.
+  function walk(cell, by) {
+    const tile = STEP[by](cell.tile), want = corners(tile), key = c => c.join();
+    const gone = cell.feet.findIndex(f => !want.some(w => key(w) === key(f))), fresh = want.find(w => !cell.feet.some(f => key(f) === key(w)));
+    const feet = cell.feet.slice(), notes = cell.notes.slice();
+    feet[gone] = fresh;
+    let m = notes[gone] + mod(pc(fresh) - notes[gone] + 6, 12) - 6;
+    if (m > 78) m -= 12; else if (m < 57) m += 12;
+    notes[gone] = m;
+    return { chord: chordName(tile), beats: 2, tile, feet, notes, moved: gone, by, says: spell(cell.tile, cell.feet[gone]) + ' steps to ' + spell(tile, fresh) };
+  }
+
+  let here = { chord: 'C', beats: 2, tile: HOME, feet: corners(HOME), notes: [60, 67, 64], moved: 0 }, route = [];
+  const painted = new Set([id(HOME)]);
+
+  const stool = Progression({
+    key: 'C major', tempo: 88, voice: 'felt', bass: 'none', space: 'hall', feel: .6, ahead: .5, voices: 3,
+    feed: (i, prev) => i ? walk(prev, route.shift() || NEXT[id(prev.tile)]) : Object.assign({}, here),
+    // The foot that lands is struck; the two that stayed only hum.
+    pattern: c => {
+      const a = c.was ? Math.max(0, c.notes.findIndex((m, k) => m !== c.was[k])) : 0, b = (a + 1) % 3, d = (a + 2) % 3;
+      const low = c.notes.indexOf(Math.min(...c.notes));
+      return [{ at: 0, voice: a, len: 2.3, vel: 1.1 }, { at: 0, voice: low, midi: c.notes[low] - 12, len: 2, vel: .85 },
+              { at: .5, voice: b, len: 1.7, vel: .68 }, { at: 1, voice: d, len: 1.4, vel: .72 }, { at: 1.5, voice: a, midi: c.notes[a] + 12, len: .9, vel: .42 }];
+    }
+  });
+  stool.segment(0);
+
+  /* ---- where the stool is at any beat ---- */
+
+  function at(beat, still) {
+    const list = stool.segments, last = list.length - 1;
+    let n = last;
+    while (n > 0 && list[n].start > beat) n--;
+    const s = list[n], next = list[n + 1], swing = .62;
+    const u = next && !still ? clamp(1 - (next.start - beat) / swing, 0, 1) : 0;
+    const feet = s.feet.map(f => spot(f).concat(0));
+    if (u > 0) {
+      const k = next.moved, a = spot(s.feet[k]), b = spot(next.feet[k]), e = ease(u);
+      feet[k] = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, Math.sin(Math.PI * u) * .42];
+    }
+    return { feet, n, u, seat: [(feet[0][0] + feet[1][0] + feet[2][0]) / 3, (feet[0][1] + feet[1][1] + feet[2][1]) / 3] };
+  }
+
+  let view = null; // the last drawn projection, for taps
+  function project(W, H, eye) {
+    const u = Math.min(W / 4.6, H / 3.5, 132), tilt = .7;
+    view = { u, tilt, x: W / 2, y: H * .57, eye };
+    return (x, y, z) => [view.x + (x - eye[0]) * u, view.y - (y - eye[1]) * u * tilt - (z || 0) * u * .8];
+  }
+
+  function shape(g, pts) { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); }
+  const noise = (i, j) => { const x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+  function draw(g, s) {
+    const W = s.W, H = s.H, beat = s.playing ? s.abs : 0, now = at(beat, s.reduced);
+    // the camera drifts after the stool rather than being nailed to it
+    let ex = 0, ey = 0;
+    for (let k = 0; k < 10; k++) { const p = at(Math.max(0, beat - k * .6), true).seat; ex += p[0] / 10; ey += p[1] / 10; }
+    const P = project(W, H, [ex, ey]), u = view.u;
+
+    // which chords have been stood on, and since when
+    const since = new Map(); let wiped = -99;
+    painted.forEach(c => since.set(c, -99));
+    for (let k = 0; k <= now.n; k++) {
+      const c = id(stool.segments[k].tile);
+      if (since.size === 24 && k) { since.clear(); wiped = stool.segments[k].start; }
+      if (!since.has(c)) since.set(c, stool.segments[k].start);
+    }
+    const standing = stool.segments[now.n];
+
+    g.fillStyle = '#efe6d6'; g.fillRect(0, 0, W, H);
+    const top = ey + H * .62 / (u * view.tilt), low = ey - H * .52 / (u * view.tilt), wide = W * .5 / u + 1.4;
+    for (let j = Math.floor(low / .866) - 1; j <= top / .866; j++) {
+      for (let i = Math.floor(ex - wide - j / 2); i <= ex + wide - j / 2; i++) {
+        [true, false].forEach(up => {
+          const t = { i, j, up }, c = corners(t).map(spot), m = centre(t), k = id(t), root = k >> 1;
+          const paint = since.has(k) ? clamp((beat - since.get(k)) / .5, 0, 1) : 1 - clamp((beat - wiped) / 1.6, 0, 1);
+          const q = c.map(p => P(m[0] + (p[0] - m[0]) * .925, m[1] + (p[1] - m[1]) * .925));
+          const shade = (noise(i + (up ? 0 : 50), j) - .5) * .05;
+          shape(g, q); g.fillStyle = Progression.colour(root, (up ? .86 : .8) + shade, .018); g.fill();
+          if (paint > 0) { g.globalAlpha = paint; g.fillStyle = Progression.colour(root, (up ? .8 : .62) + shade, up ? .125 : .115); g.fill(); g.globalAlpha = 1; }
+          if (standing && same(t, standing.tile)) { g.fillStyle = 'rgba(255,252,235,' + (.55 * Math.exp(-(beat - standing.start) * .8) + .12).toFixed(3) + ')'; g.fill(); }
+          const n = P(m[0], m[1]);
+          g.fillStyle = paint > .5 ? (up ? 'rgba(60,35,20,.62)' : 'rgba(255,250,240,.86)') : 'rgba(90,70,50,.34)';
+          g.font = '600 ' + u * .135 + 'px "Iowan Old Style",Palatino,P052,Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(pretty(chordName(t)), n[0], n[1]);
+        });
+      }
+    }
+
+    // afternoon light through a window somewhere behind you
+    g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255,244,200,.75)';
+    for (let a = Math.floor(ex / 5) - 1; a <= ex / 5 + 1; a++) for (let b = Math.floor(ey / 4) - 1; b <= ey / 4 + 1; b++) {
+      for (let p = 0; p < 4; p++) {
+        const x = a * 5 + 1 + (p % 2) * .92, y = b * 4 + .6 + (p > 1 ? 1.15 : 0);
+        shape(g, [P(x + y * .0, y), P(x + .84, y), P(x + .84 + .42, y + 1.05), P(x + .42, y + 1.05)]); g.fill();
+      }
+    }
+    g.restore();
+
+    // the notes, inlaid at the corners
+    const down = {};
+    standing.feet.forEach((f, k) => { if (!(now.u > 0 && stool.segments[now.n + 1].moved === k)) down[f.join()] = 1; });
+    for (let j = Math.floor(low / .866) - 1; j <= top / .866 + 1; j++) {
+      for (let i = Math.floor(ex - wide - j / 2); i <= ex + wide - j / 2 + 1; i++) {
+        const p = P(...spot([i, j])), r = u * .115, on = down[i + ',' + j];
+        g.fillStyle = on ? '#3b2a20' : '#fbf6ea'; g.beginPath(); g.ellipse(p[0], p[1], r, r * view.tilt * 1.08, 0, 0, 7); g.fill();
+        g.strokeStyle = 'rgba(80,55,30,.35)'; g.lineWidth = 1; g.stroke();
+        if (!on) { g.fillStyle = '#6a5038'; g.font = '700 ' + u * .105 + 'px "Iowan Old Style",Palatino,P052,Georgia,serif'; g.fillText(pretty(MINOR[pc([i, j])]).replace('G♯', 'A♭').replace('C♯', 'D♭'), p[0], p[1] + .5); }
+      }
+    }
+
+    cats(g, P, now.seat, ex, ey, u, s);
+    drawStool(g, P, now, u);
+
+    // one line of plain words: which note moved
+    const big = clamp(W / 34, 14, 24), step = standing;
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    const words = step.says || 'three feet down: C, E and G';
+    const count = since.size + ' of 24';
+    g.font = '700 ' + big + 'px "Iowan Old Style",Palatino,P052,Georgia,serif';
+    const w = Math.max(g.measureText(pretty(step.chord.name || '')).width, 0);
+    g.font = 'italic ' + big * .74 + 'px "Iowan Old Style",Palatino,P052,Georgia,serif';
+    const w2 = Math.max(g.measureText(words).width, g.measureText(count).width);
+    g.fillStyle = 'rgba(251,246,234,.92)'; g.beginPath(); g.roundRect(12, 12, Math.max(w, w2) + big * 1.5, big * 3.9, 6); g.fill();
+    g.fillStyle = '#3b2a20'; g.fillText(words, 12 + big * .75, 12 + big * 2.35);
+    g.globalAlpha = .6; g.fillText(count, 12 + big * .75, 12 + big * 3.35); g.globalAlpha = 1;
+    g.font = '700 ' + big + 'px "Iowan Old Style",Palatino,P052,Georgia,serif'; g.fillText(step.chord.name, 12 + big * .75, 12 + big * 1.3);
+  }
+
+  function drawStool(g, P, now, u) {
+    const seat = now.seat, high = 1.02 + (now.u ? Math.sin(Math.PI * now.u) * .06 : 0), rx = u * .37, ry = rx * .74;
+    const c = P(seat[0], seat[1], high);
+    g.save(); g.fillStyle = 'rgba(45,28,16,.24)'; // its shadow, thrown the way the light falls
+    const sh = P(seat[0] + .42, seat[1] + .3); g.beginPath(); g.ellipse(sh[0], sh[1], rx * 1.02, ry * .92, -.12, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(45,28,16,.2)'; g.lineWidth = u * .055; g.lineCap = 'round';
+    now.feet.forEach(f => { const a = P(f[0] + f[2] * .4, f[1] + f[2] * .3); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(sh[0], sh[1]); g.stroke(); });
+    const legs = now.feet.map(f => {
+      const dx = f[0] - seat[0], dy = f[1] - seat[1], l = Math.hypot(dx, dy) || 1;
+      return { foot: P(f[0], f[1], f[2]), knee: P(seat[0] + dx / l * .2, seat[1] + dy / l * .2, high - .05) };
+    }).sort((a, b) => a.foot[1] - b.foot[1]);
+    legs.forEach(l => {
+      const nx = l.foot[1] - l.knee[1], ny = l.knee[0] - l.foot[0], d = Math.hypot(nx, ny) || 1, a = u * .05, b = u * .031;
+      shape(g, [[l.knee[0] + nx / d * a, l.knee[1] + ny / d * a], [l.foot[0] + nx / d * b, l.foot[1] + ny / d * b], [l.foot[0] - nx / d * b, l.foot[1] - ny / d * b], [l.knee[0] - nx / d * a, l.knee[1] - ny / d * a]]);
+      g.fillStyle = '#6b4226'; g.fill();
+      g.strokeStyle = 'rgba(255,220,170,.35)'; g.lineWidth = u * .012; g.beginPath(); g.moveTo(l.knee[0] - u * .02, l.knee[1]); g.lineTo(l.foot[0] - u * .012, l.foot[1]); g.stroke();
+      g.fillStyle = '#3b2415'; g.beginPath(); g.ellipse(l.foot[0], l.foot[1], u * .036, u * .026, 0, 0, 7); g.fill();
+    });
+    g.fillStyle = '#b8791f'; g.beginPath(); g.ellipse(c[0], c[1] + u * .075, rx, ry, 0, 0, 7); g.fill(); g.fillRect(c[0] - rx, c[1], rx * 2, u * .075);
+    g.fillStyle = '#ffcb45'; g.beginPath(); g.ellipse(c[0], c[1], rx, ry, 0, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(160,100,20,.35)'; g.lineWidth = u * .012;
+    [.72, .44].forEach(k => { g.beginPath(); g.ellipse(c[0], c[1], rx * k, ry * k, 0, 0, 7); g.stroke(); });
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(c[0] - rx * .36, c[1] - ry * .4, rx * .3, ry * .16, -.35, 0, 7); g.fill();
+    g.restore();
+  }
+
+  // There is a cat every so often. It minds being walked past, a little.
+  function cats(g, P, seat, ex, ey, u, s) {
+    for (let n = Math.floor((-ex - 6) / 4.5); n <= (-ex + 8) / 4.5; n++) {
+      const side = mod(n, 2) ? 1.35 : -1.25, x = -n * 4.5 - 1.9, y = -x * .577 + side, p = P(x, y);
+      const near = clamp(1.9 - Math.hypot(seat[0] - x, seat[1] - y), 0, 1), k = u * .32, tabby = !mod(n, 3), ink = tabby ? '#d07a34' : '#35302f', line = tabby ? '#a4561d' : '#57504e';
+      const breath = s.reduced ? 0 : Math.sin(s.clock * 1.6 + n) * .02, hx = -.66, hy = -.02 - near * .4;
+      g.save(); g.translate(p[0], p[1]); g.scale(k * (mod(n, 2) ? -1 : 1), k); g.lineCap = 'round';
+      g.fillStyle = 'rgba(45,28,16,.25)'; g.beginPath(); g.ellipse(.14, .22, 1.08, .56, 0, 0, 7); g.fill();
+      g.fillStyle = ink; g.beginPath(); g.ellipse(0, -.1, 1, .6 + breath, 0, 0, 7); g.fill();
+      g.strokeStyle = line; g.lineWidth = .07; [.1, .36, .6].forEach((d, q) => { g.beginPath(); g.arc(d - .5, -.02, .62, -1.15 + q * .1, -.35 + q * .06); g.stroke(); });
+      g.strokeStyle = line; g.lineWidth = .3; g.beginPath(); g.moveTo(.86, .08); g.bezierCurveTo(.82, .52, .2, .6, -.3, .44); g.stroke();
+      g.strokeStyle = ink; g.lineWidth = .22; g.stroke();
+      g.fillStyle = ink; g.strokeStyle = line; g.lineWidth = .05;
+      [-1, 1].forEach(d => { g.beginPath(); g.moveTo(hx + d * .4, hy + .02); g.lineTo(hx + d * .36, hy - .58); g.lineTo(hx + d * .02, hy - .3); g.closePath(); g.fill(); g.stroke(); });
+      g.beginPath(); g.ellipse(hx, hy, .44, .37, 0, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = tabby ? '#f6dcc0' : '#8b8280'; g.beginPath(); g.ellipse(hx, hy + .15, .17, .12, 0, 0, 7); g.fill();
+      g.fillStyle = '#e79a93'; g.beginPath(); g.ellipse(hx, hy + .08, .05, .035, 0, 0, 7); g.fill();
+      if (near > .45) [-.17, .17].forEach(d => { g.fillStyle = '#ffe27a'; g.beginPath(); g.ellipse(hx + d, hy - .06, .085, .07, 0, 0, 7); g.fill(); g.fillStyle = '#1d1718'; g.fillRect(hx + d - .016, hy - .125, .032, .13); });
+      else [-.17, .17].forEach(d => { g.strokeStyle = tabby ? '#7b3d10' : '#cfc7c4'; g.lineWidth = .045; g.beginPath(); g.arc(hx + d, hy - .08, .085, .3, 2.84); g.stroke(); });
+      g.restore();
+    }
+  }
+
+  /* ---- sending it places ---- */
+
+  function tileAt(x, y) {
+    const fx = view.eye[0] + (x - view.x) / view.u, fy = view.eye[1] - (y - view.y) / (view.u * view.tilt);
+    const j = fy / .866, i = fx - j / 2, a = Math.floor(i), b = Math.floor(j);
+    return { i: a, j: b, up: (i - a) + (j - b) < 1 };
+  }
+
+  // The shortest way there, one shared edge at a time.
+  function path(from, to) {
+    const key = t => t.i + ',' + t.j + ',' + t.up, seen = new Map([[key(from), null]]), queue = [from];
+    while (queue.length) {
+      const t = queue.shift();
+      if (same(t, to)) { const out = []; for (let k = key(t); seen.get(k); k = seen.get(k)[0]) out.unshift(seen.get(k)[1]); return out; }
+      if (seen.size > 4000) return [];
+      'RLP'.split('').forEach(by => { const n = STEP[by](t), k = key(n); if (!seen.has(k)) { seen.set(k, [key(t), by]); queue.push(n); } });
+    }
+    return [];
+  }
+
+  function send(to) {
+    const last = stool.segments[stool.segments.length - 1];
+    route = path(last.tile, to);
+    if (!stool.playing) stool.play();
+  }
+
+  stool.mount('#floor', {
+    label: 'the walk', draw: draw, always: false,
+    tap: (x, y, p) => {
+      const list = p.segments, now = at(p.playing ? p.now() : 0), c = [view.x + (now.seat[0] - view.eye[0]) * view.u, view.y - (now.seat[1] - view.eye[1]) * view.u * view.tilt - view.u * .5];
+      if (Math.abs(x - c[0]) < view.u * .42 && Math.abs(y - c[1]) < view.u * .62) return false; // the stool itself: start or stop
+      if (!p.playing && y > p.canvas.clientHeight - 64 && Math.abs(x - p.canvas.clientWidth / 2) < 70) return false; // the play pill
+      const t = tileAt(x, y);
+      if (same(t, list[list.length - 1].tile)) return false;
+      send(t);
+      return true;
+    },
+    keys: (ev, p) => {
+      const by = ev.key.toUpperCase();
+      if (!STEP[by] || ev.metaKey || ev.ctrlKey) return false;
+      route.push(by);
+      if (!p.playing) p.play();
+      return true;
+    }
+  });
+
+  // Stopping leaves it where it stands, with the floor as it was painted.
+  const changed = stool.onchange;
+  stool.onchange = playing => {
+    if (!playing) {
+      const now = at(stool.rest === undefined ? 0 : stool.rest, true), list = stool.segments.slice(0, now.n + 1);
+      list.forEach((s, k) => { if (painted.size === 24 && k) painted.clear(); painted.add(id(s.tile)); });
+      const s = list[list.length - 1];
+      here = { chord: s.chord.symbol, beats: 2, tile: s.tile, feet: s.feet, notes: s.notes, moved: s.moved, says: s.says };
+      route = []; stool.segments = []; stool.segment(0);
+    }
+    changed(playing);
+  };
+})();
+</script>
+</body>
+</html>

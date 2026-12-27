@@ -19,5 +19,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check links and assets
-        run: python3 scripts/check_site.py
+      - name: Check the front page, links and assets
+        run: python3 scripts/studio.py check
+
+      - name: Check the music
+        run: node scripts/test_music.mjs

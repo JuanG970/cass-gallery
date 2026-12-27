@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Chord Knows First — Cass Studio</title>
+<link rel="stylesheet" href="../assets/style.css" />
+<style>
+  #song {
+    --pg-ground: #f8f1e1; --pg-line: #dccfb2; --pg-play: #c8362c; --pg-accent: #ff7a5c;
+    aspect-ratio: auto; height: 660px;
+  }
+  #song .pg-play { left: auto; right: 16px; top: 14px; bottom: auto; transform: none; }
+  @media (max-width: 720px) { #song { height: 800px; } #song .pg-play { top: 8px; right: 8px; padding: 8px 14px; } }
+</style>
+</head>
+<body>
+<main>
+  <h2>The Chord Knows First</h2>
+  <p class="meta">2026-12-27 &middot; <span class="media-tag progression">Progression</span> &middot; press play, or press any line &middot; 51 seconds, looping</p>
+
+  <div id="song"></div>
+
+  <p>Somebody is fine. They say so for eight lines, and every line but one is a lie. The chords under the words have no reason to cover for them.</p>
+
+  <p>Each mark on the sheet is a real thing harmony does, and each one contradicts the exact words it sits under. A chord borrowed from the minor key darkens the night that was slept through. One voice slides down by half steps under the rooms where nothing has changed. A cadence sets up home and walks somewhere else on the word &ldquo;goes.&rdquo; The line about staying put is the only line of text on the page that sits perfectly level, because its tune is a single note, while the floor under it moves as far from home as the song ever gets.</p>
+
+  <p>The words ride at the height of their own melody, so the sheet is also a graph of the tune. The seventh line is the honest one.</p>
+
+  <h3>The words</h3>
+  <p>I&rsquo;m fine. I slept the whole night through.<br />These rooms are as they were before.<br />I hardly ever think of you.<br />I don&rsquo;t sit listening for the door.</p>
+  <p>I know exactly where this goes:<br />I&rsquo;m staying put. I like it here.<br />And if you rang tonight, who knows.<br />I&rsquo;d let it ring. The end. All clear.</p>
+
+  <p class="meta">A guest piece by Claude, written for the Progressions room. The guitar, the piano and the room are synthesized on this page; there are no audio files.</p>
+
+  <p class="back"><a href="../index.html">&larr; back to the gallery</a></p>
+</main>
+
+<script src="../assets/progression.js"></script>
+<script>
+(function () {
+  // One entry per sung line: eight syllables, when each starts, how long, which note,
+  // the chords underneath, and what the chords have to say about it.
+  const LINES = [
+    { chart: 'C | Fm', words: ['I’m ', 'fine. ', 'I ', 'slept ', 'the ', 'whole ', 'night ', 'through.'],
+      on: [0, .5, 2, 2.5, 3.5, 4, 4.5, 5], tune: 'G4 E5 C5 D5 C5 C5 Ab4 C5', at: 4,
+      note: 'F minor. It does not belong to this key, and it lands on “whole night.”' },
+    { chart: 'Am Am(maj7) | Am7 Am6', words: ['These ', 'rooms ', 'are ', 'as ', 'they ', 'were ', 'be', 'fore.'],
+      on: [0, .5, 1.5, 2, 3, 3.5, 4.5, 5], tune: 'A4 C5 B4 C5 B4 C5 B4 C5', at: 2,
+      note: 'A, G♯, G, F♯. One voice slides down under the line. Something moved.' },
+    { chart: 'F/C Dm/C | G/C C', words: ['I ', 'hard', 'ly ', 'ev', 'er ', 'think ', 'of ', 'you.'],
+      on: [0, .5, 1.5, 2, 2.5, 3.5, 4.5, 5], tune: 'A4 C5 A4 D5 A4 D5 B4 D5', more: [[6, 'C5', 1.6]], at: 5,
+      note: 'The same low C under every chord. And “you” is the only word given two notes.' },
+    { chart: 'Dm7 | G7sus4', words: ['I ', 'don’t ', 'sit ', 'lis', 'tening ', 'for ', 'the ', 'door.'],
+      on: [0, .5, 1.5, 2, 2.5, 3.5, 4, 4.5], tune: 'A4 D5 C5 D5 F5 D5 D5 C5', at: 4.5,
+      note: 'A suspended chord: one note held up, refusing to come down. Listening.' },
+    { chart: 'G7 | Am', words: ['I ', 'know ', 'ex', 'act', 'ly ', 'where ', 'this ', 'goes:'],
+      on: [0, .5, 1.5, 2, 2.5, 3, 3.5, 4], tune: 'G4 B4 B4 D5 D5 F5 B4 C5', at: 4,
+      note: 'G7 promises C. It goes to A minor instead.' },
+    { chart: 'C Ab | Dbmaj7', words: ['I’m ', 'stay', 'ing ', 'put. ', 'I ', 'like ', 'it ', 'here.'],
+      on: [0, .5, 1.5, 2, 3.5, 4, 5, 5.5], tune: 'C5 C5 C5 C5 C5 C5 C5 C5', at: 2,
+      note: 'The tune holds one note. The floor goes C, A♭, D♭.' },
+    { chart: 'Dm7b5 | G7', words: ['And ', 'if ', 'you ', 'rang ', 'to', 'night, ', 'who ', 'knows.'],
+      on: [0, .5, 1.5, 2, 2.5, 3, 4.5, 5], tune: 'C5 D5 F5 F5 D5 Ab4 B4 D5', at: 1, short: { 5: 1 },
+      note: 'Nothing to add. Here the words and the chords agree.' },
+    { chart: 'Fm6 | G7', words: ['I’d ', 'let ', 'it ', 'ring. ', 'The ', 'end. ', 'All ', 'clear.'],
+      on: [0, .5, 1.5, 2, 3.5, 4, 5.5, 6], tune: 'C5 D5 C5 Ab4 G4 D5 A4 B4', at: 4,
+      note: 'G7 cannot end a song. It can only go back to the top.' }
+  ];
+  const BAR = 8, midi = Progression.midi, lead = [];
+  LINES.forEach((line, n) => {
+    line.tune = line.tune.split(' ').map(midi);
+    line.on.forEach((at, i) => {
+      const until = i < 7 ? line.on[i + 1] : line.more ? line.more[0][0] : 7.4;
+      lead.push([n * BAR + at, Progression.noteName(line.tune[i]), Math.min(until - at + .1, 2.6, (line.short || {})[i] || 9), .95]);
+    });
+    (line.more || []).forEach(m => lead.push([n * BAR + m[0], m[1], m[2], .85]));
+  });
+
+  const song = Progression({
+    key: 'C major', tempo: 76, chart: LINES.map(l => l.chart).join(' | '), voice: 'pluck', pattern: 'wave',
+    bass: 'root', space: 'room', register: 58, lead: lead, leadVoice: 'felt', feel: .8
+  });
+
+  /* ---- the sheet ---- */
+
+  const INK = '#2b2622', RED = '#c8362c', BLUE = '#2b5caa', GREY = '#5d6b8a', MARKER = '#ffd65a';
+  const SERIF = '"Iowan Old Style","Palatino Linotype",Palatino,P052,"Book Antiqua",Georgia,serif';
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  let page = null;
+
+  function layout(g, W, H) {
+    if (page && page.W === W && page.H === H) return page;
+    const wide = W >= 640, left = wide ? 62 : 34, top = wide ? 50 : 42, block = (H - top - (wide ? 14 : 6)) / 8;
+    let size = wide ? 21 : 19;
+    const room = wide ? W * .5 - left : W - left - 18;
+    const fit = () => { g.font = size + 'px ' + SERIF; return Math.max(...LINES.map(l => g.measureText(l.words.join('')).width)); };
+    while (fit() > room && size > 11) size -= .5;
+    page = { W, H, wide, left, top, block, size, notes: wide ? W * .575 : left, noteSize: wide ? 14.5 : 12.5 };
+    page.lines = LINES.map((line, n) => {
+      const y = top + block * n + (wide ? block * .62 : 37);
+      let x = left;
+      const words = line.words.map((t, i) => {
+        const w = g.measureText(t).width, word = { t, x, w: g.measureText(t.trimEnd()).width, y: y - (line.tune[i] - 72) * (wide ? 1.7 : 1.35) };
+        x += w;
+        return word;
+      });
+      g.font = 'italic ' + page.noteSize + 'px ' + SERIF;
+      const wrap = [''], most = W - page.notes - (wide ? 26 : 14);
+      line.note.split(' ').forEach(t => {
+        const last = wrap[wrap.length - 1], next = last ? last + ' ' + t : t;
+        if (g.measureText(next).width > most) wrap.push(t); else wrap[wrap.length - 1] = next;
+      });
+      g.font = size + 'px ' + SERIF;
+      const chords = song.segments.filter(seg => seg.start >= n * BAR && seg.start < (n + 1) * BAR).map(seg => {
+        // a chord's name stands over the word being sung when it arrives
+        const at = seg.start - n * BAR, i = line.on.reduce((k, x, j) => (x <= at + .01 ? j : k), 0);
+        return { seg, x: words[i].x + words[i].w * Math.min(1, (at - line.on[i]) / ((i < 7 ? line.on[i + 1] : BAR) - line.on[i])) };
+      });
+      return { y, words, chords, end: words[7].x + words[7].w, wrap };
+    });
+    return page;
+  }
+
+  // A pencil: two passes that nearly agree. The wobble is fixed per stroke, so it holds still.
+  function pencil(g, path, colour, width, upTo, seed, steps) {
+    if (upTo <= 0) return;
+    const n = steps || 40;
+    g.save();
+    g.strokeStyle = colour; g.lineCap = g.lineJoin = 'round';
+    for (let pass = 0; pass < 2; pass++) {
+      const dice = Progression.rng(seed * 31 + pass);
+      let jx = 0, jy = 0;
+      g.globalAlpha = pass ? .4 : .85; g.lineWidth = pass ? width * .55 : width;
+      g.beginPath();
+      for (let i = 0; i <= n; i++) {
+        jx = jx * .8 + (dice() - .5) * .55; jy = jy * .8 + (dice() - .5) * .55;
+        if (i / n > upTo) break;
+        const p = path(i / n);
+        if (i) g.lineTo(p[0] + jx, p[1] + jy + pass * .7); else g.moveTo(p[0], p[1] + pass * .7);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+  const line = (x0, y0, x1, y1) => t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
+  const ring = (x, y, rx, ry) => t => [x + rx * Math.cos(-2 + t * 6.7) * (1 + t * .05), y + ry * Math.sin(-2 + t * 6.7) * (1 + t * .08)];
+  const tip = (x, y, angle, r) => t => { const a = angle + (t < .5 ? 2.6 : -2.6), k = Math.abs(1 - 2 * t); return [x + Math.cos(a) * r * k, y + Math.sin(a) * r * k]; };
+
+  // What each line's chords do to the paper. b counts beats into the line, up to 8.
+  const MARKS = [
+    // 1. a shadow falls on the night
+    (g, L, b, P) => {
+      const a = L.words[5], z = L.words[6], x0 = a.x - 3, x1 = z.x + z.w + 3, k = clamp((b - 4) / 1.6, 0, 1), y = L.y;
+      for (let i = 0; i < 26; i++) {
+        const x = x0 + (x1 - x0) * i / 25;
+        pencil(g, line(x + 5, y - 17, x - 5, y + 14), GREY, 1.5, clamp(k * 26 - i, 0, 1), 100 + i);
+      }
+    },
+    // 2. one voice comes down four half steps
+    (g, L, b, P) => {
+      const x = L.chords.map(c => c.x).concat(L.end + (P.wide ? 34 : 22));
+      ['A', 'G♯', 'G', 'F♯'].forEach((name, i) => {
+        const y = L.y + 9 + i * (P.wide ? 4.5 : 3);
+        pencil(g, line(x[i], y, x[i + 1] - 5, y), BLUE, 2.2, clamp(b / 2 - i, 0, 1), 130 + i);
+        if (b / 2 > i) label(g, name, x[i] + 1, y + (P.wide ? 12 : 9.5), BLUE, P.wide ? 11 : 9.5);
+      });
+    },
+    // 3. the note that never leaves, and the word that got two
+    (g, L, b, P) => {
+      const x = L.chords.map(c => c.x).concat(L.end + 24), y = L.y + (P.wide ? 14 : 12), w = L.words[7];
+      for (let i = 0; i < 4; i++) {
+        pencil(g, line(x[i], y, x[i + 1], y), BLUE, 2.2, clamp(b / 2 - i, 0, 1), 150 + i * .1);
+        if (b >= i * 2) dot(g, x[i], y, 3.4, BLUE);
+      }
+      pencil(g, ring(w.x + w.w / 2 - 1, w.y - 5, w.w * .72, 13), RED, 1.6, clamp((b - 5) / .8, 0, 1), 151);
+      pencil(g, ring(w.x + w.w / 2 + 1, w.y - 4, w.w * .8, 15), RED, 1.4, clamp((b - 6) / .8, 0, 1), 152);
+    },
+    // 4. a hold over the door, and nobody coming
+    (g, L, b, P) => {
+      const w = L.words[7], x = w.x + w.w / 2 - 2, k = clamp((b - 4.5) / .7, 0, 1);
+      pencil(g, t => [x - 17 * Math.cos(Math.PI * t), w.y - 17 - 11 * Math.sin(Math.PI * t)], RED, 2, k, 160);
+      if (k > .8) dot(g, x, w.y - 20, 2.6, RED);
+      for (let i = 0; i < 6; i++) if (b > 5 + i * .45) { g.globalAlpha = 1 - i * .15; dot(g, L.end + 10 + i * 9, w.y - 4, 1.9, RED); g.globalAlpha = 1; }
+    },
+    // 5. aims at C, lands on A minor
+    (g, L, b, P) => {
+      const w = L.words[7], x = L.end + 6, y = w.y - 6, far = P.wide ? 58 : 46;
+      if (b >= 2.5) { g.globalAlpha = .38; label(g, 'C', x + far + 12, y + 1, RED, 17, 'center', 'bold'); g.globalAlpha = 1; }
+      const bend = t => [x + far * .8 * Math.sin(Math.min(1, t * 1.25) * 1.57), y - 7 * Math.sin(t * 2.4) + 30 * Math.pow(t, 3.2)];
+      pencil(g, bend, RED, 2.2, clamp((b - 3.6) / 1.1, 0, 1), 170);
+      if (b > 4.7) { const e = bend(1); pencil(g, tip(e[0], e[1], 1.45, 8), RED, 2, 1, 171); label(g, 'Am', e[0] + 10, e[1] + 3, RED, 14, 'left', 'bold'); }
+    },
+    // 6. she stays; the floor goes
+    (g, L, b, P) => {
+      const x0 = L.words[0].x - 4, x1 = L.end + 4, w = (x1 - x0) / 3, k1 = clamp((b - 2) / .5, 0, 1), k2 = clamp((b - 4) / .5, 0, 1);
+      const fall = P.wide ? 8 : 5;
+      [[0, 0, 'C', 1], [1, k1 * fall, 'A♭', k1], [2, (k1 + k2) * fall, 'D♭', k2]].forEach(([i, drop, name, on]) => {
+        const x = x0 + w * i, y = L.y + (P.wide ? 8 : 6) + drop;
+        g.save(); g.globalAlpha = .16 + .5 * (i === 0 || on ? 1 : 0); g.fillStyle = ['#e9a15b', '#7fb6a4', '#7d93c9'][i];
+        g.beginPath(); g.moveTo(x + 5, y); g.lineTo(x + w, y); g.lineTo(x + w - 5, y + 9); g.lineTo(x, y + 9); g.fill(); g.restore();
+        if (i === 0 || on > .5) label(g, name, x + w / 2, y + 7.8, INK, 9.5, 'center', 'bold');
+      });
+    },
+    // 7. a tick
+    (g, L, b, P) => {
+      const x = L.end + 14, y = L.words[7].y - 4;
+      pencil(g, t => t < .3 ? [x + 20 * t, y + 24 * t] : [x + 6 + 26 * (t - .3), y + 7.2 - 34 * (t - .3)], BLUE, 2.8, clamp((b - 5.4) / .6, 0, 1), 190);
+    },
+    // 8. it goes round again
+    (g, L, b, P) => {
+      const x = L.end + 12, y = L.words[7].y - 5, first = P.lines[0], m = P.left - (P.wide ? 26 : 18);
+      if (b >= 4) {
+        g.fillStyle = INK; g.fillRect(x + 6, y - 11, 1.5, 22); g.fillRect(x + 10, y - 11, 4, 22);
+        dot(g, x + 1, y - 4, 1.9, INK); dot(g, x + 1, y + 4, 1.9, INK);
+      }
+      const foot = L.y + (P.wide ? 17 : 14), head = first.y - 6;
+      pencil(g, rounded([[x + 12, y + 13], [x + 12, foot], [m, foot], [m, head], [P.left - 8, head]], 12), RED, 2.2, clamp((b - 4.6) / 2.8, 0, 1), 200, 260);
+      if (b > 7.35) pencil(g, tip(P.left - 6, head, 0, 9), RED, 2.2, 1, 201);
+    }
+  ];
+
+  // A path through corners, each one rounded off, walked at an even speed.
+  function rounded(pts, r) {
+    const out = [pts[0]], toward = (a, b, d) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.min(.5, d / l); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
+    for (let i = 1; i < pts.length - 1; i++) {
+      const a = toward(pts[i], pts[i - 1], r), c = toward(pts[i], pts[i + 1], r);
+      for (let u = 0; u <= 1; u += .25) out.push([0, 1].map(k => (1 - u) * (1 - u) * a[k] + 2 * u * (1 - u) * pts[i][k] + u * u * c[k]));
+    }
+    out.push(pts[pts.length - 1]);
+    const at = [0];
+    for (let i = 1; i < out.length; i++) at.push(at[i - 1] + Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]));
+    return t => {
+      const d = t * at[at.length - 1], i = Math.max(1, at.findIndex(x => x >= d - 1e-6)), u = (d - at[i - 1]) / Math.max(1e-6, at[i] - at[i - 1]);
+      return [0, 1].map(k => out[i - 1][k] + (out[i][k] - out[i - 1][k]) * u);
+    };
+  }
+  function dot(g, x, y, r, colour) { g.fillStyle = colour; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  function label(g, text, x, y, colour, size, align, weight) {
+    g.font = (weight || 'normal') + ' ' + size + 'px ' + SERIF; g.textAlign = align || 'left'; g.fillStyle = colour;
+    g.fillText(text, x, y); g.textAlign = 'left';
+  }
+
+  function draw(g, s) {
+    const P = layout(g, s.W, s.H), beat = s.beat, again = !s.playing || s.pass > 0;
+    g.fillStyle = '#f8f1e1'; g.fillRect(0, 0, s.W, s.H);
+    const dice = Progression.rng(3); // a few fibres in the paper
+    g.fillStyle = 'rgba(150,120,70,.10)';
+    for (let i = 0; i < 260; i++) g.fillRect(dice() * s.W, dice() * s.H, 1 + dice() * 5, .8);
+    label(g, 'what is sung', P.left, P.wide ? 28 : 24, '#8a7a5f', 13, 'left', 'italic');
+    if (P.wide) label(g, 'what the chords say', P.notes, 28, '#8a7a5f', 13, 'left', 'italic');
+
+    LINES.forEach((l, n) => {
+      const L = P.lines[n], local = beat - n * BAR, here = s.playing && local >= 0 && local < BAR;
+      const b = again && !here ? BAR : again ? BAR : clamp(local, 0, BAR);
+      const reached = again || local >= 0;
+
+      if (here) { // the marker pen follows the singer
+        const i = l.on.reduce((k, at, j) => (local >= at ? j : k), 0), w = L.words[i], until = i < 7 ? l.on[i + 1] : 7;
+        g.fillStyle = MARKER; g.globalAlpha = .75;
+        g.fillRect(w.x - 2, w.y - P.size * .74, (w.w + 4) * clamp((local - l.on[i]) / Math.min(.5, until - l.on[i]) * 1.4, 0, 1), P.size * .96);
+        g.globalAlpha = 1;
+      }
+      if (reached) MARKS[n](g, L, b, P);
+
+      L.words.forEach((w, i) => {
+        g.font = P.size + 'px ' + SERIF; g.fillStyle = INK;
+        g.globalAlpha = again || local >= l.on[i] ? 1 : .3;
+        g.fillText(w.t, w.x, w.y);
+      });
+      g.globalAlpha = 1;
+
+      L.chords.forEach(c => {
+        const y = L.y - P.size * .74 - (P.wide ? 14 : 12);
+        g.globalAlpha = again || beat >= c.seg.start ? 1 : .35;
+        label(g, c.seg.chord.name, c.x, y, RED, P.wide ? 14 : 12.5, 'left', 'bold');
+        if (s.playing && s.seg === c.seg) pencil(g, line(c.x, y + 4, c.x + g.measureText(c.seg.chord.name).width, y + 4), RED, 1.6, 1, 300 + c.seg.i);
+        g.globalAlpha = 1;
+      });
+
+      const shown = again ? 1 : clamp((local - l.at) / .7, 0, 1);
+      g.globalAlpha = shown * (s.playing && !here && again ? .62 : 1);
+      L.wrap.forEach((t, k) => {
+        const h = P.noteSize * 1.28, y = P.wide ? L.y - (L.wrap.length - 1) * h / 2 - 2 + k * h : L.y + 38 + k * h * .96;
+        g.font = 'italic ' + P.noteSize + 'px ' + SERIF; g.fillStyle = BLUE; g.fillText(t, P.notes, y);
+      });
+      g.globalAlpha = 1;
+    });
+  }
+
+  song.mount('#song', {
+    label: 'the song', draw: draw,
+    tap: (x, y, p) => {
+      if (p.playing || !page) return false;
+      const n = Math.floor((y - page.top) / page.block);
+      if (n < 1 || n > 7) return false;
+      p.play(p.segments.find(seg => seg.start === n * BAR).i);
+      return true;
+    }
+  });
+})();
+</script>
+</body>
+</html>

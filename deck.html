@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/png" href="favicon.png" />
+<title>The Deck — Cass Studio</title>
+<meta name="description" content="Chord progressions, each on a card with the one thing it does. Tap a card to hear it and watch its voices move." />
+<link rel="stylesheet" href="assets/style.css" />
+<style>
+  main { max-width: 1180px; padding-top: 40px; }
+  main > p { max-width: 46em; margin: 0 0 1em; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 20px 0 6px; }
+  .bar button { min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 0; background: #f4ebd7; color: #2a2638; font: 700 14px/1.2 var(--font-mono); cursor: pointer; }
+  .bar span { color: var(--fg-dim); font-size: .85rem; }
+  h3.suit { margin: 34px 0 14px; color: var(--accent-yellow); }
+  .hand { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .card { display: flex; flex-direction: column; background: #f4ebd7; color: #2a2638; border-radius: 8px; overflow: hidden; scroll-margin: 90px; outline: 3px solid transparent; transition: outline-color .2s; }
+  .card.on { outline-color: #e2562f; }
+  .card button { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .card button:focus-visible { box-shadow: inset 0 0 0 3px #2b5caa; }
+  .card .top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px 8px; font: 700 1.22rem/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, P052, Georgia, serif; }
+  .card .top i { font: 700 12px/1 var(--font-mono); color: #b3392c; }
+  .card canvas { display: block; width: 100%; height: 138px; }
+  .card .chart { padding: 9px 16px 0; font: 600 13px/1.75 var(--font-mono); color: #57506a; }
+  .card .chart b { font-weight: 600; padding: 1px 4px; margin: 0 -1px; border-radius: 3px; white-space: nowrap; }
+  .card .chart b.now { background: #b3392c; color: #fff; }
+  .card p { padding: 7px 16px 14px; margin: 0; font: 400 1rem/1.45 "Iowan Old Style", "Palatino Linotype", Palatino, P052, Georgia, serif; }
+  .card .drawn { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 9px 16px; border-top: 1px solid #ddcfae; color: #9c2f24; font: 600 13px/1.3 var(--font-mono); text-decoration: none; }
+  .card .drawn img { width: 60px; height: 40px; object-fit: cover; border-radius: 3px; }
+  @media (max-width: 700px) { .hand { grid-template-columns: 1fr; gap: 14px; } main { padding-left: 14px; padding-right: 14px; } }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="index.html" style="color:var(--accent-cyan)">&larr; gallery</a> &middot; <a href="sky.html" style="color:var(--accent-cyan)">the sky</a></p>
+  <h2>The Deck</h2>
+  <p>Chord progressions, one to a card, each with the one thing it does. The lines are its voices from left to right, red where a voice moves; the blue one underneath is the bass. Tap a card to hear it.</p>
+  <p>Cass deals from this deck when it is time to make a new Progression. When a card gets a picture of its own, the picture is hung on the card.</p>
+  <div class="bar"><button id="all" type="button">&#9654;&#65038; play the whole deck</button><span id="tally"></span></div>
+  <div id="table"></div>
+</main>
+
+<script src="assets/progression.js"></script>
+<script src="assets/deck.js"></script>
+<script>
+(function () {
+  const DECK = window.DECK, INK = '#2a2638', RED = '#c8362c', BLUE = '#2b5caa', $ = id => document.getElementById(id);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x);
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hands = [];
+  let on = null, through = false, ticking = 0;
+
+  const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+  DECK.forEach(card => {
+    let hand = hands.find(h => h.suit === card.suit);
+    if (!hand) {
+      hand = { suit: card.suit, box: make('div', 'hand') };
+      hands.push(hand); $('table').append(make('h3', 'suit', card.suit), hand.box);
+    }
+    const box = make('article', 'card'), button = make('button'), top = make('div', 'top', card.name), sign = make('i', '', '▶︎'), canvas = make('canvas'), chart = make('div', 'chart');
+    box.id = card.id; button.type = 'button'; button.setAttribute('aria-label', 'Play ' + card.name); top.append(sign); canvas.setAttribute('aria-hidden', 'true');
+    button.append(top, canvas, chart); box.append(button, make('p', '', card.does));
+    if (card.made) {
+      const a = make('a', 'drawn'), img = make('img'), piece = 'pieces/' + card.made + '.html';
+      a.href = piece; img.src = 'assets/thumbs/' + card.made + '.webp'; img.alt = ''; img.loading = 'lazy';
+      a.append(img, 'see the picture it became →'); box.append(a);
+    }
+    hand.box.append(box);
+    Object.assign(card, { box, button, sign, canvas, words: chart });
+    button.addEventListener('click', () => { through = false; if (on === card) stop(); else play(card); say(); });
+  });
+
+  function ready(card) { // worked out the first time it is seen
+    if (card.piece) return card.piece;
+    const piece = card.piece = Progression(card);
+    let bar = -1;
+    card.names = piece.segments.map(s => {
+      const b = make('b', '', s.chord ? s.chord.name : '·'), now = Math.floor(s.start / (piece.options.meter || 4) + 1e-6);
+      if (bar >= 0) card.words.append(now !== bar ? ' | ' : ' ');
+      bar = now; card.words.append(b);
+      return b;
+    });
+    // The bass as it is really played: one note a chord, or a pedal.
+    const low = Progression.midi(card.bass);
+    card.low = card.bass === 'none' ? null : piece.segments.map(s => !s.chord ? null : low !== null ? low : 28 + ((s.chord.bass - 28) % 12 + 12) % 12);
+    return piece;
+  }
+
+  function draw(card) {
+    const piece = ready(card), c = card.canvas, dpr = Math.min(window.devicePixelRatio || 1, 2), W = c.clientWidth, H = c.clientHeight;
+    if (!W) return;
+    if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+    const g = c.getContext('2d'), segs = piece.segments, total = piece.beats, playing = on === card, at = playing ? piece.state().beat : -1;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const X = beat => beat / total * W, all = segs.flatMap(s => s.notes), lo = Math.min(...all), hi = Math.max(...all), bed = card.low ? H - 26 : H;
+    const Y = m => 14 + (bed - 28) * (1 - (m - lo) / Math.max(1, hi - lo));
+    segs.forEach(s => {
+      if (!s.chord) return;
+      const now = playing && at >= s.start && at < s.start + s.beats;
+      g.fillStyle = Progression.colour(s.chord.root, now ? .8 : .89, s.chord.minor ? .05 : .085); g.fillRect(X(s.start), 0, X(s.beats) + .6, H);
+      g.strokeStyle = 'rgba(42,38,56,.13)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(s.start), 0); g.lineTo(X(s.start), H); g.stroke();
+    });
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const slide = s => Math.min(s.beats * .34, total * .03);
+    const line = (get, y, colour, width) => segs.forEach((s, i) => {
+      const m = get(s, i);
+      if (m === null || m === undefined) return;
+      const next = segs[i + 1], to = next && next.chord ? get(next, i + 1) : null, a = X(s.start) + (i ? 0 : 3), moves = to !== null && to !== undefined && to !== m, end = s.start + s.beats, k = moves ? slide(s) : 0, b = X(end - k) - (next ? 0 : 3);
+      g.globalAlpha = playing && s.start > at ? .4 : 1;
+      g.strokeStyle = colour; g.lineWidth = width; g.beginPath(); g.moveTo(a, y(m)); g.lineTo(b, y(m)); g.stroke();
+      if (moves) { // the move itself, in red unless it is the bass
+        const e = X(end); g.strokeStyle = colour === BLUE ? BLUE : RED; g.lineWidth = width + (colour === BLUE ? 0 : .9);
+        g.beginPath(); g.moveTo(b, y(m)); g.bezierCurveTo((b + e) / 2, y(m), (b + e) / 2, y(to), e, y(to)); g.stroke();
+      }
+    });
+    const voices = Math.max(...segs.map(s => s.notes.length));
+    for (let v = 0; v < voices; v++) line(s => s.notes[v], Y, 'rgba(42,38,56,.78)', 1.9);
+    if (card.low) {
+      const some = card.low.filter(m => m !== null), l = Math.min(...some), h = Math.max(...some);
+      line((s, i) => card.low[i], m => h === l ? H - 13 : H - 8 - 13 * (m - l) / (h - l), BLUE, 2.6);
+    }
+    g.globalAlpha = 1;
+    if (playing) {
+      const s = piece.state(), x = X(at);
+      g.strokeStyle = 'rgba(42,38,56,.55)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+      s.notes.forEach(n => {
+        if (n.part !== 'chord' || n.age > 1.4 || calm && !n.held) return;
+        g.globalAlpha = clamp(1 - n.age / 1.4, 0, 1); g.fillStyle = RED; g.beginPath(); g.arc(X((n.beat) % total), Y(clamp(n.midi, lo, hi)), 3 + 4 * (1 - ease(clamp(n.age / 1.2, 0, 1))), 0, 7); g.fill();
+      });
+      g.globalAlpha = 1;
+      if (card.lit !== s.index) { card.names.forEach((b, i) => b.classList.toggle('now', i === s.index)); card.lit = s.index; }
+    }
+  }
+
+  function tick() {
+    ticking = 0;
+    if (!on) return;
+    draw(on);
+    if (through && on.piece.now() >= on.piece.beats + .02) { const next = DECK[DECK.indexOf(on) + 1]; if (next) { play(next); next.box.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); } else { through = false; stop(); say(); } }
+    if (on && !ticking) ticking = requestAnimationFrame(tick);
+  }
+  function stop() {
+    if (!on) return;
+    const was = on; on = null;
+    was.piece.stop(); was.box.classList.remove('on'); was.sign.textContent = '▶︎'; was.button.setAttribute('aria-label', 'Play ' + was.name);
+    was.names.forEach(b => b.classList.remove('now')); was.lit = -1; draw(was);
+  }
+  function play(card) {
+    stop(); ready(card); on = card;
+    card.piece.play(); card.box.classList.add('on'); card.sign.textContent = '■'; card.button.setAttribute('aria-label', 'Stop ' + card.name);
+    if (!ticking) ticking = requestAnimationFrame(tick);
+  }
+  function say() {
+    const drawn = DECK.filter(c => c.made).length;
+    $('all').textContent = through ? '■ stop' : '▶︎ play the whole deck';
+    $('tally').textContent = DECK.length + ' cards, ' + drawn + ' with a picture so far';
+  }
+  $('all').addEventListener('click', () => { if (through) { through = false; stop(); } else { through = true; play(DECK[0]); DECK[0].box.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); } say(); });
+
+  const eye = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) draw(DECK.find(c => c.canvas === e.target)); }), { rootMargin: '500px' });
+  DECK.forEach(c => eye.observe(c.canvas));
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; DECK.forEach(c => { if (c.piece) draw(c); }); } });
+  addEventListener('visibilitychange', () => { if (!document.hidden && on) tick(); });
+  say();
+
+  const ear = /(?:^#|&)ear\b.*card=([\w-]+)/.exec(location.hash); // scripts/studio.py ear deck.html:card-id
+  if (ear) {
+    const card = DECK.find(c => c.id === ear[1]), s = document.createElement('script');
+    window.piece = ready(card); s.src = 'assets/ear.js'; document.head.append(s);
+  }
+})();
+</script>
+</body>
+</html>

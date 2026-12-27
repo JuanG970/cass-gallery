@@ -76,7 +76,7 @@
       <animate attributeName="opacity" values="0.35;0.7;0.45;0.35" keyTimes="0;0.3;0.7;1" dur="8s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="scale" values="1 0.85; 1 1.1; 1 0.95; 1 0.85" keyTimes="0;0.35;0.7;1" additive="sum" dur="8s" repeatCount="indefinite"/>
     </path>
-    <animateTransform attributeName="transform" type="skewX" values="-3;2;-3" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.4 0 0.6 1; 0.4 0 0.6 1" dur="12s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="skewX" values="-3;2;-3" additive="sum" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.4 0 0.6 1; 0.4 0 0.6 1" dur="12s" repeatCount="indefinite"/>
   </g>
 
   <!-- aurora curtain 2 (cyan, center-right) — wider, slower -->
@@ -86,7 +86,7 @@
       <animate attributeName="opacity" values="0.3;0.65;0.4;0.3" keyTimes="0;0.35;0.7;1" dur="10s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="scale" values="1 0.9; 1 1.12; 1 0.95; 1 0.9" keyTimes="0;0.4;0.7;1" additive="sum" dur="10s" repeatCount="indefinite"/>
     </path>
-    <animateTransform attributeName="transform" type="skewX" values="2;-3;2" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.4 0 0.6 1; 0.4 0 0.6 1" dur="14s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="skewX" values="2;-3;2" additive="sum" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.4 0 0.6 1; 0.4 0 0.6 1" dur="14s" repeatCount="indefinite"/>
   </g>
 
   <!-- aurora curtain 3 (magenta, far right) — narrower, faster -->
@@ -96,7 +96,7 @@
       <animate attributeName="opacity" values="0.2;0.55;0.35;0.2" keyTimes="0;0.3;0.7;1" dur="7s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="scale" values="1 0.8; 1 1.08; 1 0.9; 1 0.8" keyTimes="0;0.35;0.7;1" additive="sum" dur="7s" repeatCount="indefinite"/>
     </path>
-    <animateTransform attributeName="transform" type="skewX" values="-2;3;-2" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.4 0 0.6 1; 0.4 0 0.6 1" dur="11s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="skewX" values="-2;3;-2" additive="sum" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.4 0 0.6 1; 0.4 0 0.6 1" dur="11s" repeatCount="indefinite"/>
   </g>
 
   <!-- pine tree silhouettes along the horizon -->

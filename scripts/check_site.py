@@ -135,6 +135,10 @@ def main():
             continue
         if asset in ALLOW_UNREFERENCED_MEDIA:
             continue
+        # The still of a piece: studio.py makes its thumbnail from it and hangs it in the hero while the piece is new.
+        still = re.fullmatch(r"media/([^/]+)/preview\.(?:png|webp)", asset)
+        if still and "pieces/%s.html" % still.group(1) in pages:
+            continue
         problems.append(f"unreferenced asset: {asset} — no page links to it")
 
     for asset in ALLOW_UNREFERENCED_MEDIA:

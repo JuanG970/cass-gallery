@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Sky — Cass Studio</title>
+<meta name="description" content="Every piece in the gallery is a star, and every star is a chord. Connect a few and you have written a progression." />
+<link rel="stylesheet" href="assets/style.css" />
+<style>
+  main { max-width: 940px; padding-top: 40px; }
+  #sky { --pg-ground: #f4ebd7; --pg-line: #cdbd99; --pg-aspect: 1/1; max-width: 820px; margin: 18px auto 0; border-radius: 10px; cursor: crosshair; touch-action: manipulation; }
+  #sky .pg-play { display: none; }
+  @media (max-width: 720px) { #sky { width: calc(100% + 24px); margin-left: -12px; } }
+  .deck { max-width: 820px; margin: 14px auto 0; font-family: var(--font-mono); }
+  .deck .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .deck button { min-height: 44px; padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.04); color: var(--fg); font: 600 13px/1.2 var(--font-mono); cursor: pointer; }
+  .deck button:hover { border-color: var(--accent-cyan); }
+  .deck button.main { background: #f4ebd7; color: #2a2638; border-color: #f4ebd7; min-width: 128px; }
+  .deck button[disabled] { opacity: .4; cursor: default; }
+  .deck .names { font-size: 12px; color: var(--fg-dim); margin: 14px 0 6px; }
+  #now { display: grid; grid-template-columns: 132px 1fr; gap: 14px; align-items: center; min-height: 92px; margin-bottom: 12px; padding: 10px; border-radius: 8px; background: var(--bg-elevated); }
+  #now img { width: 132px; height: 88px; object-fit: cover; border-radius: 4px; background: #000; display: block; }
+  #now .chord { font: 700 1.45rem/1.1 "Iowan Old Style", Palatino, P052, Georgia, serif; color: #ffe9b8; }
+  #now a { color: var(--accent-cyan); }
+  #now small { display: block; color: var(--fg-dim); font-size: 12px; line-height: 1.45; margin-top: 3px; }
+  .key td { padding: 5px 14px 5px 0; vertical-align: top; font-size: .92rem; }
+  .key td:first-child { color: var(--accent-yellow); white-space: nowrap; }
+  main > p { margin: 0 0 1.1em; }
+  h3 { margin: 28px 0 10px; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="index.html" style="color:var(--accent-cyan)">&larr; gallery</a> &middot; <a href="deck.html" style="color:var(--accent-cyan)">the deck</a></p>
+  <h2>The Sky</h2>
+  <p>Every piece in the gallery is a star here, and every star is a chord. Tap a few to draw a constellation, then play it. Or press wander and let it go from star to star by itself.</p>
+
+  <div id="sky"></div>
+
+  <div class="deck">
+    <div id="now" aria-live="off"></div>
+    <div class="row">
+      <button class="main" id="play" type="button">&#9654;&#65038; wander</button>
+      <button id="undo" type="button">undo</button>
+      <button id="clear" type="button">clear</button>
+      <button id="share" type="button">copy link to this constellation</button>
+    </div>
+    <div class="names">Or hang a famous progression on whatever stars are free tonight:</div>
+    <div class="row" id="figures"></div>
+  </div>
+
+  <h3>How a picture becomes a chord</h3>
+  <table class="key"><tbody>
+    <tr><td>Its colour</td><td>is the key. The wheel of colour is laid over the circle of fifths, C at red, the way Scriabin arranged the lamps for <i>Prometheus</i>. Near in the sky means near in harmony.</td></tr>
+    <tr><td>Its light</td><td>is major or minor. Bright pieces hang in the outer ring, dark ones in the inner.</td></tr>
+    <tr><td>Its contrast</td><td>is how many notes: a flat picture is three, a stark one is five. That is the size of the star.</td></tr>
+    <tr><td>Its medium</td><td>is the instrument. Consoles play electric piano, photographs a slow pad, canvases a marimba, drawings a glass, text a guitar, triptychs a choir, progressions the felt piano.</td></tr>
+    <tr><td>No colour</td><td>means no key. White text on black hangs in the middle and borrows whichever key you arrive from, as a suspended chord.</td></tr>
+  </tbody></table>
+  <p id="empty" style="margin-top:20px"></p>
+  <p class="meta">None of it was chosen. The stars were measured from the pictures, and a new one is hung every time a piece ships.</p>
+</main>
+
+<script src="assets/progression.js"></script>
+<script src="assets/sky.js"></script>
+<script>
+(function () {
+  const SKY = window.SKY, mod = (n, m) => ((n % m) + m) % m, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x);
+  const $ = id => document.getElementById(id), NAME = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'], pretty = Progression.pretty;
+  const SOUND = { tic80: 'keys', carousel: 'pad', canvas: 'mallet', svg: 'glass', ascii: 'pluck', triptych: 'choir', progression: 'felt' };
+  const SHAPE = { tic80: 'arp', carousel: 'hold', canvas: 'wave', svg: 'roll', ascii: 'strum', triptych: 'hold', progression: 'wave' };
+  const MEDIUM = { tic80: 'Fantasy console', carousel: 'Photographs and song', canvas: 'Canvas', svg: 'Vector drawing', ascii: 'Text', triptych: 'Triptych', progression: 'Progression' };
+  const byNumber = new Map(SKY.map(s => [s.n, s]));
+  const INK = '#2a2638', SERIF = '"Iowan Old Style",Palatino,P052,Georgia,serif';
+
+  let drawn = [], figure = null, hover = null, last = null, wandering = false;
+
+  /* ---- a star's chord depends a little on where it is going ---- */
+
+  function sound(star, before, after) {
+    const set = figure && figure.get(star);
+    if (set) return NAME[set.root] + set.kind;
+    if (star.root === null) return NAME[before === undefined || before === null ? 0 : before] + (star.size === 1 ? 'sus2' : star.size === 2 ? '7sus4' : '9sus4');
+    if (star.mode === 'minor') return NAME[star.root] + ['m', 'm7', 'm9'][star.size - 1];
+    const falls = after && after.root !== null && after.root !== undefined && mod(star.root - after.root, 12) === 7; // a fifth above where it goes next: let it lean
+    return NAME[star.root] + (falls ? ['7', '9', '13'] : ['add9', 'maj7', 'maj9'])[star.size - 1];
+  }
+  const rootIn = (star, before) => figure && figure.has(star) ? figure.get(star).root : star.root === null ? (before || 0) : star.root;
+
+  // Each medium plays its own figure; a felt piano keeps the pulse underneath so it stays one piece of music.
+  const FIG = Progression.figure;
+  const together = kind => c => FIG[kind](c).concat(FIG.wave(c).map(e => Object.assign({}, e, { inst: 'felt', vel: e.vel * (kind === 'wave' ? 0 : .42) })).filter(e => e.vel > 0));
+
+  /* ---- wandering: mostly down by fifths and thirds, never back to a star it just left ---- */
+
+  let trail = [];
+  function onward(from, root) {
+    const recent = new Set(trail.slice(-24));
+    let best = null, score = -1e9;
+    SKY.forEach(s => {
+      if (s === from || recent.has(s.n)) return;
+      const to = s.root === null ? root : s.root, move = mod(to - root, 12);
+      let v = { 5: 3, 0: .4, 9: 2.2, 8: 2, 3: 1.4, 4: 1.2, 7: 1.3, 10: 1.1, 2: 1.2, 1: .7, 11: .5, 6: -.4 }[move];
+      if (s.root === null) v = trail.length % 6 === 4 ? 2.6 : -1.5; // a breath now and then
+      if (from.mode === 'open' && s.root === root) v += 3;            // and let it resolve
+      v += Math.random() * 2.3;
+      if (v > score) { score = v; best = s; }
+    });
+    return best;
+  }
+
+  function cell(star, before, after) {
+    return { chord: sound(star, before, after), root: rootIn(star, before), beats: 4, star, voice: SOUND[star.medium] || 'felt', pattern: together(SHAPE[star.medium] || 'roll') };
+  }
+
+  const sky = Progression({
+    key: 'C major', tempo: 74, voice: 'felt', bass: 'root', space: 'hall', feel: .7, ahead: .7,
+    feed: (i, prev) => {
+      const list = drawn, root = prev ? prev.root : null;
+      if (list.length > 1) { wandering = false; return cell(list[i % list.length], root, list[(i + 1) % list.length]); }
+      wandering = true;
+      let star = prev ? prev.follow : list[0] || SKY[Math.floor(Math.random() * SKY.length)];
+      if (!prev) trail = [];
+      trail.push(star.n);
+      const here = rootIn(star, root), follow = onward(star, here), c = cell(star, root, follow);
+      c.follow = follow;
+      new Image().src = 'assets/thumbs/' + follow.slug + '.webp';
+      return c;
+    }
+  });
+
+  /* ---- the chart ---- */
+
+  let R = 100, X = 0, Y = 0, S = 1;
+  const pictures = new Map();
+  function picture(star) {
+    if (!pictures.has(star.n)) { const i = new Image(); i.onload = () => sky.redraw(); i.src = 'assets/thumbs/' + star.slug + '.webp'; pictures.set(star.n, i); }
+    const i = pictures.get(star.n);
+    return i.complete && i.naturalWidth ? i : null;
+  }
+  const px = s => X + s.x * R, py = s => Y + s.y * R;
+  const tint = (s, light) => {
+    if (s.root === null) return light ? '#fffdf6' : '#8d8778';
+    const pc = (s.hue - 25) / 30, whole = Math.round(pc); // its own hue, a shade off its neighbours'
+    return Progression.colour([0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5][mod(whole, 12)], (s.mode === 'major' ? .72 : .5) + (pc - whole) * .08, .15);
+  };
+
+  function around(g, text, angle, r, size, colour) {
+    g.save(); g.translate(X, Y); g.rotate(angle); g.translate(0, -r);
+    if (Math.cos(angle) < -.2) g.rotate(Math.PI);
+    g.font = size + 'px ' + SERIF; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = colour; g.fillText(text, 0, 0); g.restore();
+  }
+
+  function paper(g, W, H) {
+    g.fillStyle = '#f4ebd7'; g.fillRect(0, 0, W, H);
+    const dice = Progression.rng(9); g.fillStyle = 'rgba(140,110,60,.09)';
+    for (let i = 0; i < 420; i++) g.fillRect(dice() * W, dice() * H, 1 + dice() * 4, .7);
+    for (let k = 0; k < 12; k++) { // twelve keys, a wash of each colour
+      const pc = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5][k], a = (k * 30 - 105) * Math.PI / 180;
+      [[.302, .675, .9], [.675, 1, .945]].forEach(([r0, r1, l]) => {
+        g.fillStyle = Progression.colour(pc, l, l > .92 ? .035 : .042); g.beginPath(); g.arc(X, Y, r1 * R, a, a + Math.PI / 6); g.arc(X, Y, r0 * R, a + Math.PI / 6, a, true); g.fill();
+      });
+    }
+    g.strokeStyle = 'rgba(70,55,40,.38)'; g.lineWidth = .8;
+    [1, 1.022, .675, .302, 1.105].forEach(r => { g.beginPath(); g.arc(X, Y, r * R, 0, 7); g.stroke(); });
+    for (let d = 0; d < 360; d += 2.5) { const a = d * Math.PI / 180, r0 = 1.022, r1 = d % 30 === 15 ? 1.105 : d % 5 ? 1.032 : 1.042; g.beginPath(); g.moveTo(X + Math.sin(a) * r0 * R, Y - Math.cos(a) * r0 * R); g.lineTo(X + Math.sin(a) * r1 * R, Y - Math.cos(a) * r1 * R); g.stroke(); }
+    g.strokeStyle = 'rgba(70,55,40,.17)';
+    for (let k = 0; k < 12; k++) { const a = (k * 30 + 15) * Math.PI / 180; g.beginPath(); g.moveTo(X + Math.sin(a) * .302 * R, Y - Math.cos(a) * .302 * R); g.lineTo(X + Math.sin(a) * R, Y - Math.cos(a) * R); g.stroke(); }
+    for (let k = 0; k < 12; k++) {
+      const pc = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5][k], a = k * Math.PI / 6;
+      around(g, pretty(NAME[pc]) + ' major', a, 1.073 * R, clamp(R * .046, 10, 19), '#4a3d33');
+      around(g, pretty(NAME[pc]) + (R > 230 ? ' minor' : 'm'), a, .652 * R, clamp(R * .034, 8.5, 13), 'rgba(74,61,51,.7)');
+    }
+  }
+
+  function star(g, s, grow) {
+    const x = px(s), y = py(s), r = [2.7, 4, 5.4][s.size - 1] * S * (grow || 1);
+    g.fillStyle = tint(s); g.strokeStyle = 'rgba(42,38,56,.8)'; g.lineWidth = .8 * S;
+    if (s.size === 3) { g.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, q = k % 2 ? r * .82 : r * (k % 4 ? 1.12 : 1.62); g[k ? 'lineTo' : 'moveTo'](x + Math.sin(a) * q, y - Math.cos(a) * q); } g.closePath(); }
+    else { g.beginPath(); g.arc(x, y, r, 0, 7); }
+    g.fill(); g.stroke();
+  }
+
+  function link(g, a, b, k, strong) { // a constellation line stops short of its stars, as in the old atlases
+    const dx = px(b) - px(a), dy = py(b) - py(a), d = Math.hypot(dx, dy) || 1, gap = Math.min(d * .3, 9 * S);
+    g.globalAlpha = k; g.strokeStyle = strong ? '#b3392c' : INK; g.lineWidth = (strong ? 2 : 1.25) * S;
+    g.beginPath(); g.moveTo(px(a) + dx / d * gap, py(a) + dy / d * gap); g.lineTo(px(b) - dx / d * gap, py(b) - dy / d * gap); g.stroke(); g.globalAlpha = 1;
+  }
+
+  let ground = null;
+  function draw(g, s) {
+    const W = s.W, H = s.H, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    R = Math.min(W, H) / 2 / 1.135; X = W / 2; Y = H / 2; S = clamp(R / 330, .74, 1.25);
+    if (!ground || ground.w !== W || ground.d !== dpr) { // the paper and the resting stars only need drawing once
+      const c = document.createElement('canvas'); c.width = W * dpr; c.height = H * dpr;
+      const q = c.getContext('2d'); q.scale(dpr, dpr); paper(q, W, H); SKY.forEach(x => star(q, x));
+      ground = { w: W, d: dpr, c };
+    }
+    g.drawImage(ground.c, 0, 0, W, H);
+
+    const now = s.playing && s.seg ? s.seg.star : null;
+    if (drawn.length) {
+      drawn.forEach((a, i) => { const b = drawn[(i + 1) % drawn.length]; if (i < drawn.length - 1 || (drawn.length > 2 && s.playing)) link(g, a, b, i < drawn.length - 1 ? .85 : .35, now === a); });
+      drawn.forEach(a => { star(g, a, 1.25); g.strokeStyle = '#b3392c'; g.lineWidth = 1.3 * S; g.beginPath(); g.arc(px(a), py(a), 10.5 * S, 0, 7); g.stroke(); });
+    }
+    if (now && wandering) {
+      for (let k = Math.max(1, s.index - 9); k <= s.index; k++) link(g, sky.segments[k - 1].star, sky.segments[k].star, .85 * Math.pow(.8, s.index - k), k === s.index);
+    }
+    if (now) {
+      const was = s.index > 0 ? sky.segments[s.index - 1].star : null, open = ease(clamp(s.inside / .8, 0, 1));
+      if (was && was !== now && open < 1) bloom(g, was, 1 - open, s, false);
+      bloom(g, now, open, s, true);
+    } else if (hover) bloom(g, hover, .62, s, true);
+    show(now || hover || last, now ? s.seg : null);
+  }
+
+  function bloom(g, st, k, s, front) {
+    const pic = picture(st), r = R * .2 * k * (1 + (front ? s.level * .12 : 0));
+    if (r < 3) return;
+    const reach = R * 1.05 - r, d = Math.hypot(st.x, st.y) * R, pull = d > reach ? reach / d : 1, x = X + st.x * R * pull, y = Y + st.y * R * pull;
+    g.save(); g.beginPath(); g.arc(x, y, r, 0, 7);
+    g.shadowColor = 'rgba(42,38,56,.45)'; g.shadowBlur = 14 * S; g.shadowOffsetY = 3 * S; g.fillStyle = tint(st, true); g.fill(); g.shadowColor = 'transparent';
+    if (pic) { g.save(); g.clip(); const h = 2 * r, w = h * pic.naturalWidth / pic.naturalHeight; g.drawImage(pic, x - w / 2, y - h / 2, w, h); g.restore(); }
+    g.lineWidth = 4 * S * Math.min(1, k * 1.4); g.strokeStyle = tint(st); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+    g.lineWidth = 1; g.strokeStyle = INK; g.beginPath(); g.arc(x, y, r + 2.4 * S, 0, 7); g.stroke(); g.restore();
+  }
+
+  /* ---- the card under the chart ---- */
+
+  let shown = null;
+  function show(st, seg) {
+    const chord = seg ? seg.chord.name : st ? pretty(sound(st, null, null)) : '', id = st ? st.n + chord : 'none';
+    if (id === shown) return;
+    shown = id;
+    const box = $('now'); box.textContent = '';
+    if (!st) { box.innerHTML = '<div style="grid-column:1/-1;color:var(--fg-dim)">' + SKY.length + ' stars. Tap one.</div>'; return; }
+    const img = document.createElement('img'); img.src = 'assets/thumbs/' + st.slug + '.webp'; img.alt = '';
+    const words = document.createElement('div'), c = document.createElement('div'), a = document.createElement('a'), small = document.createElement('small');
+    c.className = 'chord'; c.textContent = chord; a.href = st.href; a.textContent = st.title;
+    small.textContent = (MEDIUM[st.medium] || st.medium) + ', ' + st.date + '. ' + (figure && figure.get(st) && figure.get(st).lent ? 'Has no key, so it is standing in.' :
+      st.root === null ? 'Has no key of its own.' : (st.mode === 'major' ? 'Bright, so major. ' : 'Dark, so minor. ') + ['Three notes.', 'Four notes.', 'Five notes.'][st.size - 1]);
+    words.append(c, a, small); box.append(img, words);
+  }
+
+  /* ---- hands ---- */
+
+  function say() {
+    $('play').textContent = sky.playing ? '■ stop' : drawn.length > 1 ? '▶︎ play it' : '▶︎ wander';
+    $('undo').disabled = $('clear').disabled = !drawn.length; $('share').disabled = drawn.length < 2;
+    if (/^#ear\b/.test(location.hash)) return; // the studio is listening
+    try { history.replaceState(null, '', drawn.length > 1 ? '#' + drawn.map(s => s.n).join('-') : location.pathname + location.search); } catch (e) { /* opened from disk */ }
+  }
+  function choose(st) {
+    if (drawn[drawn.length - 1] === st) return;
+    const before = drawn.length ? drawn[drawn.length - 1].root : null;
+    figure = null; drawn = drawn.concat(st).slice(-24); last = st; hover = null;
+    if (!sky.playing) sky.strike(sound(st, before, null), { voice: SOUND[st.medium], seconds: 2.4, spread: .05 });
+    else if (wandering) { sky.stop(); setTimeout(() => sky.play(), 380); }
+    say(); sky.redraw();
+  }
+  function nearest(x, y, within) {
+    let best = null, d = within;
+    SKY.forEach(s => { const q = Math.hypot(px(s) - x, py(s) - y); if (q < d) { d = q; best = s; } });
+    return best;
+  }
+
+  sky.mount('#sky', {
+    label: 'the sky', draw, chart: false,
+    tap: (x, y) => { const s = nearest(x, y, 26); if (s) choose(s); return true; },
+    keys: ev => {
+      if (ev.key === ' ') { toggle(); return true; }
+      const turn = { ArrowRight: 1, ArrowLeft: -1 }[ev.key], ring = { ArrowUp: 1, ArrowDown: -1 }[ev.key], at = hover || last || SKY[0];
+      if (turn || ring) {
+        const angle = s => mod(Math.atan2(s.x, -s.y), 2 * Math.PI), rings = ['open', 'minor', 'major'], want = ring ? rings[clamp(rings.indexOf(at.mode) + ring, 0, 2)] : at.mode;
+        hover = SKY.filter(s => s !== at && s.mode === want).sort((a, b) => ring ? Math.abs(Math.sin((angle(a) - angle(at)) / 2)) - Math.abs(Math.sin((angle(b) - angle(at)) / 2)) : mod((angle(a) - angle(at)) * turn, 2 * Math.PI) - mod((angle(b) - angle(at)) * turn, 2 * Math.PI))[0] || at;
+        return true;
+      }
+      if (ev.key === 'Enter' && hover) { choose(hover); return true; }
+      return false;
+    }
+  });
+  const stage = $('sky');
+  stage.setAttribute('role', 'application'); stage.setAttribute('aria-label', 'Star chart of every piece. Arrow keys move between stars, Enter adds one, Space plays');
+  stage.removeAttribute('aria-pressed');
+  stage.addEventListener('pointermove', ev => {
+    if (ev.pointerType !== 'mouse' || sky.playing) return;
+    const b = stage.getBoundingClientRect(), s = nearest(ev.clientX - b.left, ev.clientY - b.top, 20);
+    if (s !== hover) { hover = s; sky.redraw(); }
+  });
+  stage.addEventListener('pointerleave', () => { if (hover) { hover = null; sky.redraw(); } });
+  const changed = sky.onchange;
+  sky.onchange = playing => { changed(playing); stage.setAttribute('aria-label', 'Star chart of every piece. Arrow keys move between stars, Enter adds one, Space plays'); say(); };
+
+  function toggle() { if (sky.playing) sky.stop(); else { hover = null; sky.play(); } }
+  $('play').addEventListener('click', toggle);
+  $('undo').addEventListener('click', () => { figure = null; drawn = drawn.slice(0, -1); last = drawn[drawn.length - 1] || null; if (sky.playing && drawn.length < 2) sky.stop(); say(); sky.redraw(); });
+  $('clear').addEventListener('click', () => { sky.stop(); figure = null; drawn = []; last = null; say(); sky.redraw(); });
+  $('share').addEventListener('click', () => {
+    const done = () => { $('share').textContent = 'copied'; setTimeout(() => { $('share').textContent = 'copy link to this constellation'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, () => window.prompt('Copy this link', location.href)); else window.prompt('Copy this link', location.href);
+  });
+
+  /* ---- famous progressions: [half steps above the key, major?, how it is voiced] ---- */
+
+  const FIGURES = {
+    'Royal road': [[5, 1, 'maj7'], [7, 1, '7'], [4, 0, 'm7'], [9, 0, 'm7']],
+    'Fifties': [[0, 1, 'add9'], [9, 0, 'm7'], [5, 1, 'maj7'], [7, 1, '7sus4']],
+    'Andalusian': [[0, 0, 'm9'], [10, 1, '6'], [8, 1, 'maj7'], [7, 1, '7']],
+    'Falling leaves': [[5, 0, 'm7'], [10, 1, '7'], [3, 1, 'maj7'], [8, 1, 'maj7'], [2, 0, 'm7b5'], [7, 1, '7b9'], [0, 0, 'm6'], [0, 0, 'm9']],
+    'The canon': [[0, 1, ''], [7, 1, ''], [9, 0, 'm'], [4, 0, 'm'], [5, 1, ''], [0, 1, ''], [5, 1, ''], [7, 1, '7']],
+    'Back door': [[0, 1, 'maj9'], [5, 0, 'm7'], [10, 1, '9'], [0, 1, 'maj7']],
+    'Three palaces': [[0, 1, 'maj7'], [8, 1, 'maj7'], [4, 1, 'maj7'], [7, 1, '9sus4']],
+    'Six rooms': [[0, 1, ''], [0, 0, 'm'], [8, 1, ''], [8, 0, 'm'], [4, 1, ''], [4, 0, 'm']]
+  };
+  function hang(name) {
+    const want = FIGURES[name], keys = Array.from({ length: 12 }, (_, tonic) => {
+      const used = new Set(), found = want.map(([up, major, kind]) => {
+        const root = mod(tonic + up, 12), pool = SKY.filter(s => s.root === root && (s.mode === 'major') === !!major && !used.has(s.n));
+        const free = pool.length ? pool : SKY.filter(s => s.root === null && !used.has(s.n)), pick = free[Math.floor(Math.random() * free.length)];
+        used.add(pick.n);
+        return [pick, { root, kind, lent: !pool.length }];
+      });
+      return { found, lent: found.filter(f => f[1].lent).length + Math.random() * .9 };
+    }).sort((a, b) => a.lent - b.lent);
+    sky.stop();
+    figure = new Map(keys[0].found); drawn = keys[0].found.map(f => f[0]); last = drawn[0]; hover = null;
+    say(); setTimeout(() => sky.play(), 380);
+  }
+  Object.keys(FIGURES).forEach(name => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.addEventListener('click', () => hang(name)); $('figures').append(b); });
+
+  /* ---- what the sky says about the gallery ---- */
+
+  const count = {}; SKY.forEach(s => { if (s.root !== null) { const k = NAME[s.root] + ' ' + s.mode; count[k] = (count[k] || 0) + 1; } });
+  const most = Object.keys(count).sort((a, b) => count[b] - count[a])[0], never = NAME.filter(n => !count[n + ' major'] && !count[n + ' minor']);
+  const half = NAME.flatMap(n => ['major', 'minor'].map(m => n + ' ' + m)).filter(k => !count[k]);
+  $('empty').textContent = 'The gallery as a whole is in ' + pretty(most) + ', which has ' + count[most] + ' stars. ' + (never.length ? 'Nothing has ever been made in ' + pretty(never.join(' or ')) + '. ' : '') +
+    half.length + ' of the 24 keys are empty: ' + pretty(half.join(', ')) + '. Those are where the next pieces could go.';
+
+  const sent = (location.hash.slice(1).split('&')[0].match(/^\d+(-\d+)+$/) || [''])[0].split('-').map(n => byNumber.get(Number(n))).filter(Boolean);
+  if (sent.length > 1) { drawn = sent; last = sent[0]; }
+  say(); sky.redraw();
+})();
+</script>
+</body>
+</html>

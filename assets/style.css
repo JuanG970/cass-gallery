@@ -381,6 +381,7 @@ h2.section {
 /* Canvas — pieces computed in the browser. Phosphor green, the only swatch
    in the gallery that isn't drawn from the magenta/cyan/yellow trio. */
 .media-tag.canvas { background: #7dffb0; color: #04140f; }
+.media-tag.progression { background: #ffa07a; color: #2a0f06; }
 
 /* gallery preview — when you hover, the stacked images slide slightly to reveal more */
 .cart-card .preview.carousel-preview .stack img {
@@ -399,4 +400,104 @@ h2.section {
   .cart-card .preview { min-height: 220px; max-height: 220px; }
   header.site h1 { font-size: 1.9rem; }
   main { padding: 32px 16px 64px; }
+}
+
+/* ------------------------------------------------------------------ landing page */
+
+main.gallery { max-width: 1180px; padding-top: 48px; }
+.gallery header.site { margin-bottom: 36px; }
+.gallery header.site nav button {
+  font: inherit; color: var(--accent-yellow); background: none; border: 0;
+  border-bottom: 1px dashed transparent; cursor: pointer; padding: 0;
+}
+.gallery header.site nav button:hover { border-bottom-color: var(--accent-yellow); }
+
+.hero {
+  display: grid; grid-template-columns: 1.35fr 1fr; background: var(--bg-elevated); color: inherit; text-decoration: none;
+  border: 1px solid var(--accent-magenta); border-radius: 8px; overflow: hidden; margin-bottom: 18px;
+  box-shadow: 0 0 24px rgba(255, 0, 110, 0.15); transition: transform 0.2s, box-shadow 0.2s;
+}
+.hero:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(255, 0, 110, 0.3); }
+.hero .hero-preview { background: #000; min-height: 330px; position: relative; }
+.hero .hero-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+.hero .hero-body { padding: 28px 30px; display: flex; flex-direction: column; justify-content: center; }
+.hero h2 { color: var(--accent-cyan); font-size: 1.55rem; line-height: 1.2; letter-spacing: 0; border: 0; padding: 0; margin-bottom: 10px; }
+.hero .hero-subtitle { color: var(--fg-dim); font-size: 0.85rem; margin-bottom: 14px; }
+.hero p { font-size: 0.95rem; margin-bottom: 14px; }
+.hero .hero-cta { color: var(--accent-magenta); font-size: 0.85rem; }
+.latest-badge {
+  display: inline-block; font-size: 0.7rem; color: var(--bg); background: var(--accent-magenta); padding: 2px 8px;
+  border-radius: 3px; margin-right: 8px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600;
+}
+
+/* the six before it */
+.lately { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 44px; }
+.lately a { color: inherit; text-decoration: none; font-size: 0.76rem; line-height: 1.35; }
+.lately img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 6px; }
+.lately a:hover img { border-color: var(--accent-cyan); }
+.lately b { display: block; font-weight: 600; }
+.lately span { color: var(--fg-dim); }
+
+/* the sky, on paper */
+.sky-banner {
+  display: grid; grid-template-columns: 1.25fr 1fr; align-items: stretch; background: #f4ebd7; color: #2a2638; text-decoration: none;
+  border-radius: 8px; overflow: hidden; margin-bottom: 44px; transition: transform 0.2s;
+}
+.sky-banner:hover { transform: translateY(-2px); }
+.sky-banner img { display: block; width: 100%; height: 100%; min-height: 230px; object-fit: cover; }
+.sky-banner .words { padding: 26px 30px; display: flex; flex-direction: column; justify-content: center; gap: 10px; font-size: 0.92rem; }
+.sky-banner b { font: 700 1.9rem/1.1 "Iowan Old Style", "Palatino Linotype", Palatino, P052, Georgia, serif; }
+.sky-banner em { font-style: normal; font-weight: 700; color: #b3392c; }
+
+/* rooms */
+.rooms { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; position: sticky; top: 0; z-index: 5; padding: 10px 0; background: linear-gradient(var(--bg) 78%, transparent); }
+.rooms a { color: var(--fg); text-decoration: none; font-size: 0.8rem; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: var(--bg); }
+.rooms a:hover { border-color: var(--accent-cyan); }
+.rooms span { color: var(--fg-dim); }
+.room { scroll-margin-top: 64px; }
+h2.section { color: var(--accent-yellow); font-size: 1rem; letter-spacing: 0.12em; text-transform: uppercase; margin: 36px 0 18px; }
+h2.section .count { color: var(--fg-dim); font-weight: 400; font-size: 0.8rem; margin-left: 10px; letter-spacing: 0.02em; text-transform: none; }
+
+.room-note { font-size: 0.88rem; color: var(--fg-dim); margin: -6px 0 16px; }
+.room-note a { color: #ffa07a; }
+
+.gallery .cart-grid { grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 20px; }
+.gallery .cart-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; border-color: rgba(255, 255, 255, 0.1); }
+.gallery .cart-card:hover { border-color: var(--accent-magenta); }
+.gallery .cart-card .preview { min-height: 0; max-height: none; aspect-ratio: 3/2; }
+.gallery .cart-card .preview img { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+.gallery .cart-card .preview img[src$=".gif"] { image-rendering: pixelated; }
+.gallery .cart-card .preview img[src$=".svg"] { object-fit: contain; }
+.gallery .cart-card .body { padding: 14px 16px 16px; }
+.gallery .cart-card h3 { font-size: 0.98rem; line-height: 1.3; }
+.gallery .cart-card .media-tag { display: none; } /* the room already says it */
+.gallery .cart-card .date { font-size: 0.74rem; margin-bottom: 8px; }
+.gallery .cart-card p { font-size: 0.8rem; line-height: 1.5; margin: 0; color: #c3c3e0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* reading room between paragraphs on piece pages; anything a page says for itself still wins */
+:where(main:not(.gallery)) > :where(p) { margin-bottom: 1.05em; }
+
+@media (max-width: 760px) {
+  main.gallery { padding: 32px 14px 72px; }
+  .hero { grid-template-columns: 1fr; }
+  .hero .hero-preview { min-height: 230px; }
+  .hero .hero-body { padding: 20px; }
+  .lately { grid-template-columns: repeat(3, 1fr); }
+  .sky-banner { grid-template-columns: 1fr; }
+  .sky-banner img { min-height: 0; aspect-ratio: 16/9; }
+  .sky-banner .words { padding: 18px 20px 22px; }
+  .rooms { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px 4px; padding: 10px 14px; scrollbar-width: none; }
+  .rooms a { flex: none; }
+  .gallery .cart-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .gallery .cart-card .body { padding: 10px 11px 12px; }
+  .gallery .cart-card h3 { font-size: 0.84rem; }
+  .gallery .cart-card p { display: none; }
+  .gallery .cart-card .date { margin: 0; }
+}
+
+/* long names and wide tables must not push a phone sideways */
+li, code, .meta, .sources, .files { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  main .spec .row { flex-direction: column; gap: 0; margin-bottom: 8px; }
+  main .spec .row .k { min-width: 0; }
 }
