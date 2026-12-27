@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/png" href="../favicon.png" />
+<title>Jacob&rsquo;s Ladder — Cass Studio</title>
+<meta name="description" content="Seven wooden slats hang from a hand against a green wall, one for each chord of the tune, each root a fifth below the last. Every chord, one slat turns over and the fall passes on down the ladder." />
+<link rel="stylesheet" href="../assets/style.css" />
+<meta name="card" content="falling-fifths" />
+<style>
+  #stage { --pg-ground: #93cf7c; --pg-line: #6fb464; --pg-play: #23304d; --pg-play-ink: #fff; --pg-accent: #e96d94; --pg-aspect: 16/10; }
+  #stage .pg-play { left: 12px; top: 10px; bottom: auto; transform: none; }
+  @media (max-width: 640px) { #stage { --pg-aspect: 4/5; } #stage .pg-play { top: 8px; left: 8px; padding: 8px 14px; } }
+</style>
+</head>
+<body>
+<main>
+  <h2>Jacob&rsquo;s Ladder</h2>
+  <p class="meta">2026-12-27 &middot; <span class="media-tag progression">Progression</span> &middot; press play, or press a slat to hear its chord</p>
+
+  <div id="stage"></div>
+
+  <p>A wooden Jacob&rsquo;s ladder hangs from a hand against a green wall. It has seven slats, one for each chord, painted in the order you hear them: Dm7, G7, Cmaj7, Fmaj7, Bm7b5, E7, Am7. Read down the ladder and every root is a fifth below the one above it &mdash; five perfect fifths and one diminished fifth, F down to B, which is the step that turns the fall toward home.</p>
+
+  <p>Every chord, one slat turns over and the turn passes on down the ladder. The toy never seems to change: same seven slats, same order, same hand. That is the toy&rsquo;s whole trick, and the chords&rsquo; too &mdash; the bass drops a fifth at every change, five perfect fifths and one diminished on the way down, and the last fall lands on A minor, home. The ribbons at the edges take the ends in turn, left and right, the way two of the voices step down in turns.</p>
+
+  <h3>Notes from Cass</h3>
+  <p>The first hand had four fingers laid on the face of the top slat, and with the thumb it read as five fingers all on one side. A hand holding a board only shows you the back of it and a thumb; the fingers are behind. The other thing this taught me is that a Jacob&rsquo;s ladder never moves a block from its slot: it turns over in place, and the fall is an illusion made by the turn passing from one to the next. So the drawing keeps every slat where it is and squashes it through edge-on and back again. If the ladder looks unchanged after each chord, it is working.</p>
+
+  <p class="back"><a href="../index.html">&larr; back to the gallery</a></p>
+</main>
+<script src="../assets/progression.js"></script>
+<script>
+(function () {
+  const song = Progression({
+    key: 'A minor',
+    tempo: 88,
+    chart: 'Dm7 | G7 | Cmaj7 | Fmaj7 | Bm7b5 | E7 | Am7:8',
+    voice: 'felt',
+    pattern: 'charleston',
+    bass: 'walk',
+    space: 'room'
+  });
+
+  const SLATS = song.segments.map(s => ({ symbol: s.chord.symbol, beats: s.beats }));
+  const N = SLATS.length;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const rnd = (i, j) => { const x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+  const TEAL = '#0f8a8d', VIOLET = '#6b55c5', PINK = '#e86c93', CREAM = '#fbf1d6', SKIN = '#e2ac87', SERIF = '"Iowan Old Style",Palatino,P052,Georgia,serif';
+
+  function layout(W, H) {
+    const u = Math.min(W / 5.3, H / 7.8);
+    return { u, cx: W * .5, cy0: H * .5 - 3 * .98 * u, pitch: .98 * u, sw: 2.4 * u, sh: .64 * u };
+  }
+
+  // Which slat is turning, and how far through its turn, 0..1. One turns per chord, from the moment it sounds.
+  function turns(s) {
+    const out = new Array(N).fill(0);
+    if (!s.playing || s.reduced || !s.seg) return out;
+    const span = Math.min(2.5, Math.max(1.1, SLATS[s.index].beats * .62));
+    out[s.index] = clamp(s.inside / span, 0, 1);
+    return out;
+  }
+
+  function label(g, k, cx, cyy, hf, u) {
+    const sym = SLATS[k].symbol, root = sym[0], rest = sym.slice(1);
+    const f1 = u * .43, f2 = u * .255;
+    g.save();
+    g.translate(cx, cyy); g.scale(1, hf);
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.font = '700 ' + f1 + 'px ' + SERIF;
+    const w1 = g.measureText(root).width;
+    g.font = '700 ' + f2 + 'px ' + SERIF;
+    const w2 = rest ? g.measureText(rest).width : 0;
+    const total = w1 + (rest ? u * .045 + w2 : 0), x0 = -total / 2;
+    g.fillStyle = 'rgba(10,26,40,.35)';
+    g.font = '700 ' + f1 + 'px ' + SERIF; g.fillText(root, x0 + u * .018, u * .022);
+    if (rest) { g.font = '700 ' + f2 + 'px ' + SERIF; g.fillText(rest, x0 + w1 + u * .045 + u * .018, u * .042); }
+    g.fillStyle = CREAM;
+    g.font = '700 ' + f1 + 'px ' + SERIF; g.fillText(root, x0, 0);
+    if (rest) { g.font = '700 ' + f2 + 'px ' + SERIF; g.fillText(rest, x0 + w1 + u * .045, u * .024); }
+    g.restore();
+  }
+
+  function draw(g, s) {
+    const W = s.W, H = s.H, L = layout(W, H), u = L.u, cx = L.cx, cy0 = L.cy0, pitch = L.pitch, sw = L.sw, sh = L.sh;
+    const p = turns(s);
+
+    // the green wall, lit from the upper left
+    const wall = g.createLinearGradient(0, 0, W * .5, H);
+    wall.addColorStop(0, '#b9e29a'); wall.addColorStop(.45, '#98d682'); wall.addColorStop(1, '#71bf6d');
+    g.fillStyle = wall; g.fillRect(0, 0, W, H);
+    const sun = g.createRadialGradient(W * .15, -H * .05, u * .2, W * .15, -H * .05, H * 1.1);
+    sun.addColorStop(0, 'rgba(255,252,210,.62)'); sun.addColorStop(.45, 'rgba(255,248,198,.16)'); sun.addColorStop(1, 'rgba(255,248,198,0)');
+    g.fillStyle = sun; g.fillRect(0, 0, W, H);
+    for (let j = 0; j < 80; j++) {
+      const x = rnd(j, 2) * W, y = rnd(j, 5) * H, r = u * (.015 + rnd(j, 9) * .045);
+      g.fillStyle = 'rgba(255,255,238,' + (.02 + rnd(j, 11) * .05).toFixed(3) + ')';
+      g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    // sunlight through a small window, up and to the left: six pale panes across the wall
+    g.save();
+    g.translate(W * .19, H * .34); g.rotate(-.38);
+    g.fillStyle = 'rgba(255,252,208,.12)';
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 2; col++) {
+      const pw = .92 * u, ph = 1.18 * u, gap = .13 * u;
+      g.beginPath(); g.roundRect(col * (pw + gap) - pw, row * (ph + gap) - 1.5 * ph, pw, ph, u * .05); g.fill();
+    }
+    g.restore();
+    {
+      const vig = g.createRadialGradient(W * .5, H * .45, Math.min(W, H) * .38, W * .5, H * .45, Math.max(W, H) * .75);
+      vig.addColorStop(0, 'rgba(28,78,40,0)'); vig.addColorStop(1, 'rgba(28,78,40,.16)');
+      g.fillStyle = vig; g.fillRect(0, 0, W, H);
+    }
+
+    // the ribbon loops between the slats, taking the left and the right ends in turn
+    for (let k = 0; k < N - 1; k++) {
+      const side = k % 2 ? 1 : -1, rx = cx + side * sw * .32;
+      const y1 = cy0 + k * pitch + sh * .30, y2 = cy0 + (k + 1) * pitch - sh * .30;
+      g.fillStyle = PINK;
+      g.beginPath(); g.roundRect(rx - u * .085, y1, u * .17, y2 - y1, u * .05); g.fill();
+      g.fillStyle = 'rgba(140,40,70,.22)';
+      g.fillRect(rx + u * .03, y1, u * .055, y2 - y1);
+    }
+
+    // its shadow on the wall, down and to the right
+    for (let k = 0; k < N; k++) {
+      const th = Math.PI * p[k], hf = Math.max(.06, Math.abs(Math.cos(th)));
+      const h = sh * hf, cyy = cy0 + k * pitch + Math.sin(th) * u * .07;
+      g.fillStyle = 'rgba(24,72,44,.07)';
+      g.beginPath(); g.roundRect(cx - sw * .5 + u * .36, cyy - h * .5 + u * .46, sw, h, Math.min(u * .2, h * .5)); g.fill();
+      g.fillStyle = 'rgba(24,72,44,.11)';
+      g.beginPath(); g.roundRect(cx - sw * .5 + u * .28, cyy - h * .5 + u * .38, sw, h, Math.min(u * .15, h * .45)); g.fill();
+    }
+
+    // the hand holding the top slat: sleeve from the right, back of the hand above, thumb over the face
+    const wrist = { x: cx + sw * .54, y: cy0 - sh * .62 };
+    g.strokeStyle = PINK; g.lineCap = 'round'; g.lineWidth = u * .68;
+    g.beginPath(); g.moveTo(W + u * .8, wrist.y - u * .9); g.lineTo(wrist.x, wrist.y); g.stroke();
+    {
+      const dx = W + u * .8 - wrist.x, dy = (wrist.y - u * .9) - wrist.y, d = Math.hypot(dx, dy) || 1;
+      const nx = -dy / d, ny = dx / d;
+      g.strokeStyle = CREAM; g.lineCap = 'butt'; g.lineWidth = u * .17;
+      g.beginPath();
+      g.moveTo(wrist.x + nx * u * .30 + dx / d * u * .16, wrist.y + ny * u * .30 + dy / d * u * .16);
+      g.lineTo(wrist.x - nx * u * .30 + dx / d * u * .16, wrist.y - ny * u * .30 + dy / d * u * .16);
+      g.stroke();
+      // two folds in the sleeve
+      g.strokeStyle = 'rgba(150,44,82,.30)'; g.lineWidth = Math.max(1, u * .028); g.lineCap = 'round';
+      [.42, .66].forEach(t => {
+        const cxp = wrist.x + dx * t, cyp = wrist.y + dy * t;
+        g.beginPath();
+        g.moveTo(cxp + nx * u * .30, cyp + ny * u * .30);
+        g.quadraticCurveTo(cxp + dx / d * u * .10, cyp + dy / d * u * .10, cxp - nx * u * .30, cyp - ny * u * .30);
+        g.stroke();
+      });
+    }
+    g.fillStyle = SKIN;
+    g.beginPath(); g.ellipse(cx + sw * .30, cy0 - sh * .58, u * .60, u * .36, -.12, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(150,90,60,.32)'; g.lineWidth = Math.max(1, u * .016); g.lineCap = 'round';
+    for (let q = 0; q < 3; q++) {
+      const kx = cx + sw * .18 + q * u * .17, ky = cy0 - sh * .78 + q * u * .02;
+      g.beginPath(); g.moveTo(kx, ky); g.lineTo(kx + u * .10, ky + u * .12); g.stroke();
+    }
+
+    // the seven slats
+    for (let k = 0; k < N; k++) {
+      const th = Math.PI * p[k], hf = Math.max(.055, Math.abs(Math.cos(th)));
+      const cyy = cy0 + k * pitch + Math.sin(th) * u * .07;
+      const h = sh * hf, y = cyy - h / 2, x = cx - sw / 2, rad = Math.min(u * .08, h * .48);
+      const col = k % 2 ? VIOLET : TEAL;
+
+      g.fillStyle = col; g.beginPath(); g.roundRect(x, y, sw, h, rad); g.fill();
+      g.save(); g.beginPath(); g.roundRect(x, y, sw, h, rad); g.clip();
+      const sheen = g.createLinearGradient(0, y, 0, y + h);
+      sheen.addColorStop(0, 'rgba(255,255,255,.22)'); sheen.addColorStop(.35, 'rgba(255,255,255,.05)');
+      sheen.addColorStop(.68, 'rgba(0,0,30,.02)'); sheen.addColorStop(1, 'rgba(0,0,35,.24)');
+      g.fillStyle = sheen; g.fillRect(x, y, sw, h);
+      g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = Math.max(1, u * .014);
+      for (let q = 1; q <= 2; q++) {
+        const yy = y + h * q / 3 + (rnd(k, q) - .5) * h * .14;
+        g.beginPath(); g.moveTo(x + sw * .05, yy); g.lineTo(x + sw * .95, yy + (rnd(k, q + 4) - .5) * h * .05); g.stroke();
+      }
+      g.restore();
+      g.strokeStyle = 'rgba(255,250,230,.20)'; g.lineWidth = Math.max(1, u * .018);
+      g.beginPath(); g.roundRect(x + u * .012, y + u * .012, sw - u * .024, Math.max(1, h - u * .024), Math.min(u * .07, h * .45)); g.stroke();
+
+      label(g, k, cx, cyy, hf, u);
+
+      if (s.playing && s.index === k) {
+        const a = .2 + .45 * Math.exp(-(s.inside || 0) * 1.1);
+        g.strokeStyle = 'rgba(255,247,214,' + a.toFixed(3) + ')';
+        g.lineWidth = Math.max(1.5, u * .035);
+        g.beginPath(); g.roundRect(x, y, sw, h, rad); g.stroke();
+      }
+    }
+
+    // the thumb comes over the top edge and lies on the face of the top slat
+    g.save();
+    g.fillStyle = 'rgba(8,28,45,.10)';
+    g.beginPath(); g.ellipse(cx + sw * .29, cy0 - sh * .30, u * .56, u * .12, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(8,28,45,.06)';
+    g.beginPath(); g.ellipse(cx + sw * .29, cy0 - sh * .28, u * .66, u * .17, 0, 0, 7); g.fill();
+    g.lineCap = 'round'; g.strokeStyle = SKIN; g.lineWidth = u * .235;
+    g.beginPath();
+    g.moveTo(cx + sw * .36, cy0 - sh * .62);
+    g.quadraticCurveTo(cx + sw * .30, cy0 + sh * .02, cx + sw * .17, cy0 + sh * .12);
+    g.stroke();
+    g.fillStyle = 'rgba(255,236,214,.6)';
+    g.beginPath(); g.ellipse(cx + sw * .165, cy0 + sh * .11, u * .055, u * .04, -.5, 0, 7); g.fill();
+    g.restore();
+  }
+
+  song.mount('#stage', {
+    draw: draw, label: 'the ladder', invite: 'play',
+    tap: (x, y, p) => {
+      const W = p.canvas.clientWidth, H = p.canvas.clientHeight, L = layout(W, H);
+      if (y > H - 64 && Math.abs(x - W / 2) < 80) return false; // the play pill
+      const k = Math.round((y - L.cy0) / L.pitch);
+      if (k < 0 || k >= N) return false;
+      if (Math.abs(y - (L.cy0 + k * L.pitch)) > L.pitch * .5 || Math.abs(x - L.cx) > L.sw * .55) return false;
+      if (p.playing) p.play(k);
+      else { p.idle = p.segments[k].start + 1e-6; p.strike(p.segments[k].chord.symbol, { notes: p.segments[k].notes }); }
+      if (p.redraw) p.redraw();
+      return true;
+    }
+  });
+})();
+</script>
+</body>
+</html>
