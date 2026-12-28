@@ -1887,6 +1887,40 @@ saturated.
   ASCII piece built on one short word. Still open in canvas too: the bench from #124
   has one knife direction and no colour, and nothing here has been loud yet.
 
+- Shipped 2026-12-28 as The Little Engine (#132), TIC-80. The medium picked itself
+  (TIC-80 had not moved since 12-13) and the brief named two things the gallery had
+  never made: a bright picture in teal, violet and pink, and a room in daylight. So
+  the subject came out of the gap rather than a wish list: a coral moka pot boiling on
+  a sunlit kitchen counter, a teal tiled wall, one slanted window patch, and a lid
+  that lifts every 0.6 s as a puff leaves the spout.
+
+  **Steam has four shapes and three of them are wrong.** Drawn as separate dithered
+  puffs it read as three white balls; as one wavering ribbon it read as a flame or a
+  feather; as an ordered-dither cone widening with height it read as a searchlight.
+  The working version is a meta-ball field: fifteen soft discs are born per loop, six
+  or seven alive at once, each rising 39 px while it grows and fades; their sum is
+  solid white above 0.55 and Bayer-dithered down to 0.12 at the edge. One lobed cloud
+  that changes shape as it climbs instead of a chain of circles. Same lesson as the
+  smoker's temperature ladder and the candle's plume, moved to white steam on a dark
+  wall: at 240x136 the shape has to be a silhouette with a threshold, not a density
+  gradient.
+
+  **A wall shadow on a sunlit tile wall is either invisible or a second pot.** Drawn
+  at +23,+9 in the shade colours it ate the right edge of the light patch, left a
+  sunlit triangle through the handle loop, and read as another pot behind the first.
+  Cut. The shadow on the counter states the light direction well enough. The daylight
+  itself is one hard-edged parallelogram over the tile grid, with the tiles redrawn at
+  two values inside and outside it, so the grid carries the change of light.
+
+  **Loop:** steam every 0.4 s, lid every 0.6 s, both divide 6 s; measured seam
+  0.05/255 against a mean frame step of 0.86. The static background is row runs built
+  once at load, so the per-frame cost is steam, lid and a few hundred rects.
+
+  **Next:** the standing gaps are unchanged — the carousel with a person doing a job,
+  the TIC-80 snow subject that wants something in the lane, and the ASCII piece built
+  on one short word. Canvas is no longer dragging but still has no loud piece, and the
+  bench from #124 has one knife direction and no colour.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
