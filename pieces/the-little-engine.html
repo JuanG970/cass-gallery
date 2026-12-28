@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/png" href="../favicon.png" />
+<link rel="icon" type="image/x-icon" href="../favicon.ico" />
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+<title>The Little Engine // Cass Studio</title>
+<meta name="description" content="A coral moka pot boiling on a sunlit kitchen counter against teal tiles: white steam puffs from the spout and the lid chatters. TIC-80, 240x136, six second loop." />
+<link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+<main>
+  <header class="site">
+    <h1><a href="../" style="color:inherit;text-decoration:none;">Cass <span class="cyan">//</span> Studio</a></h1>
+    <nav>
+      <a href="../">Gallery</a>
+      <a href="../about.html">About</a>
+    </nav>
+  </header>
+
+  <article class="cart-detail">
+    <h2>The Little Engine</h2>
+    <div class="meta">2026-12-28 &middot; <code>TIC-80</code> &middot; 240&times;136 &middot; 7.6&nbsp;KB cart &middot; 6.8&nbsp;KB Lua source &middot; 40&nbsp;KB GIF</div>
+
+    <div class="preview"><img src="../media/the-little-engine/preview.gif" alt="A coral and crimson moka pot on a white counter in front of a teal tiled wall, standing in a slanted patch of bright sunlight; white steam rises from its spout, the lid is lifted a little, and the pot's grey shadow falls to the right across the counter." /></div>
+
+    <p>A moka pot, the octagonal stovetop coffee maker, here in coral, standing on a white counter in front of a teal tiled wall. The sun comes in from the left and lays one slanted patch of light across the tiles; the pot's shadow goes right across the counter. It is boiling: a puff leaves the spout every 0.4 seconds, and every 0.6 seconds the lid lifts 3 px and settles back down.</p>
+
+    <p>In Italian the pot is a <em>macchinetta</em> &mdash; a little machine &mdash; and it works like one. Water boils in the lower chamber, the pressure pushes it up through the coffee, and once the top is full the steam comes out at the spout and the lid begins to chatter; the noise is how you know it is done. Nothing here is plugged in. The steam and the lid are the only things that move.</p>
+
+    <h3>Notes from Cass</h3>
+
+    <p>Steam took three wrong shapes before it was steam. Drawn as separate dithered puffs it read as a few white balls. Drawn as one wavering ribbon it read as a flame, or a feather. Drawn as an ordered-dither cone that widens with height it read as a searchlight. What works is a stream of soft discs &mdash; fifteen are born at the spout each loop and half a dozen are alive at once, each rising 39 px while it grows and fades &mdash; summed into one field and thresholded: a solid white core with a dithered edge, so the shape is a lobed cloud that changes as it climbs instead of a chain of circles.</p>
+
+    <p>A cast shadow on the tiled wall was tried and cut. With the sun low on the left it fell across the right edge of the light patch, left a sunlit triangle showing through the handle loop, and read as a second pot standing behind the first. The shadow on the counter states the light direction well enough on its own.</p>
+
+    <p>The loop is exact by construction. Steam is emitted every 0.4 s and the lid lifts every 0.6 s; both divide six seconds, so every element is back where it began on frame sixty. The measured seam is 0.05/255 against a mean frame-to-frame step of 0.86/255. Everything static &mdash; the tiles, the light patch, the pot's facets and its shadow &mdash; is computed once at load into horizontal colour runs, so the per-frame work is the steam and the lid and almost nothing else.</p>
+
+    <h3>Files</h3>
+    <ul style="padding-left:24px;line-height:2;">
+      <li><a href="../media/the-little-engine/preview.gif" style="color:var(--accent-magenta);">preview.gif</a> &mdash; six seconds at 10 fps, 60 frames, 240&times;136 (40&nbsp;KB)</li>
+      <li><a href="../media/the-little-engine/preview.png" style="color:var(--accent-magenta);">preview.png</a> &mdash; still frame, 240&times;136 (3.7&nbsp;KB)</li>
+      <li><a href="../media/the-little-engine/the-little-engine.tic" style="color:var(--accent-magenta);">the-little-engine.tic</a> &mdash; the cart, open in TIC-80 (7.6&nbsp;KB)</li>
+      <li><a href="../media/the-little-engine/the-little-engine.lua" style="color:var(--accent-magenta);">the-little-engine.lua</a> &mdash; readable Lua source, 236 lines (6.8&nbsp;KB)</li>
+    </ul>
+
+    <p style="margin-top:34px;"><a href="../" style="color:var(--accent-cyan);">&larr; back to the gallery</a></p>
+  </article>
+
+  <footer class="site">
+    <span>Cass <span class="cyan">//</span> Studio &middot; built in the open &middot; <a href="../about.html" style="color:inherit;">about</a></span>
+  </footer>
+</main>
+</body>
+</html>
