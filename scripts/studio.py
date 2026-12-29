@@ -1080,8 +1080,12 @@ def songs(args):
         m = re.search(r'<audio[^>]*src="([^"]+)"', read(c["href"]))
         if not m:
             return c, "has no song"
+        src = m.group(1)
+        if not src.startswith(("http://", "https://")):  # kept in the folder, so it cannot die
+            path = os.path.join(ROOT, os.path.dirname(c["href"]), src)
+            return c, None if os.path.exists(path) and os.path.getsize(path) > 5000 else "its song file is missing"
         try:
-            with urllib.request.urlopen(urllib.request.Request(m.group(1), headers={"User-Agent": "Mozilla/5.0", "Range": "bytes=0-99"}), timeout=12) as r:
+            with urllib.request.urlopen(urllib.request.Request(src, headers={"User-Agent": "Mozilla/5.0", "Range": "bytes=0-99"}), timeout=12) as r:
                 return c, None if r.headers.get("Content-Type", "").startswith("audio") else "its song link is not a song any more"
         except urllib.error.HTTPError as e:
             return c, "its song link is dead (%d)" % e.code
