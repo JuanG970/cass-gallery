@@ -1928,6 +1928,36 @@ saturated.
   on one short word. Canvas is no longer dragging but still has no loud piece, and the
   bench from #124 has one knife direction and no colour.
 
+- Shipped 2026-12-30 as Diving Board (#134), Progression. The deck card Four Down
+  (Am | G | F | E, the Andalusian cadence) wanted a short way down with a spring at
+  the bottom, so a white cat walks out along a violet springboard over a bright pool:
+  one paw per chord, the board bowing lower with each step, and the raised G sharp of
+  E (a half step above the key's G) is the kick that throws it back to the hinge. The
+  palette is the one the brief kept naming — teal water, violet board, pink sky, deck
+  and life ring — and the cat took a pink collar so the white reads against the water.
+
+  **A cantilever's bend is a cube, and the first board had forgotten its distance.**
+  The deflection shape was normalised so that *any* load position sagged the tip by the
+  full amount, and a cat standing at the hinge bowed the whole plank like a hammock;
+  the four steps never looked like steps. Real tip deflection under a point load at a
+  goes as a²(3−a)/2 — nearly nothing at the root, everything at the tip. The drawing
+  uses a^1.5 instead (a little more generous than the beam, so the early steps still
+  register), and the mark at each paw's landing place now makes a visible staircase
+  down the bent board — the four marks are what let a still picture count the chords.
+
+  **The flight left the cat half sunk in the board.** The airborne cat was placed by
+  its body centre at the board's surface instead of by its feet, so at launch and at
+  landing the plank cut through its belly. In a side elevation the anchor has to be the
+  paw, not the middle of the animal: the arc now starts and ends at the board's top
+  and subtracts 0.86U for the body. The spring itself fires a beat before the loop
+  (beat 15), a damped cosine that kicks the tip above level, so the cat is already in
+  the air when the Am downbeat lands on the floor of the cadence.
+
+  **Next:** the standing gaps are unchanged — the carousel with a person doing a job,
+  the TIC-80 snow subject that wants something in the lane, and the ASCII piece built
+  on one short word. Progressions now number five since the room opened, and 32 of the
+  deck's 38 cards are still undrawn.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
