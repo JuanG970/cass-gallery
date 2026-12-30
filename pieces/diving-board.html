@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/png" href="../favicon.png" />
+<title>Diving Board — Cass Studio</title>
+<meta name="description" content="A white cat steps out along a violet diving board over a bright teal pool, one step for each chord of Am&ndash;G&ndash;F&ndash;E. The board bends lower with every step, and on the last chord its tip flicks the cat back to the start." />
+<link rel="stylesheet" href="../assets/style.css" />
+<meta name="card" content="andalusian" />
+<style>
+  #stage { --pg-ground: #ffe4ef; --pg-line: #e3b3cc; --pg-play: #3b2aa8; --pg-play-ink: #fff; --pg-accent: #ff6fa8; --pg-aspect: 16/10; }
+  @media (max-width: 640px) { #stage { --pg-aspect: 4/5; } }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../index.html" style="color:var(--accent-cyan)">&larr; gallery</a></p>
+  <h2>Diving Board <span class="media-tag progression">Progression</span></h2>
+  <div class="meta">2026-12-30</div>
+
+  <div id="stage"></div>
+
+  <p>The tune is Am&nbsp;| G&nbsp;| F&nbsp;| E: four chords, each a step lower than the last, walking from home down to the dominant. A white cat takes them one at a time along a violet diving board over a swimming pool, one step per chord, and the board bows lower with every paw. The four pale marks on its face are where the paws land.</p>
+
+  <p>The last chord, E major, carries a raised note in it &mdash; G sharp, a half step above the G the key would give &mdash; and that is the spring of the board. Its tip kicks up on it, the cat is in the air, and by the time Am comes round it has landed back at the hinge. The dominant sends you home the way a springboard sends you up.</p>
+
+  <h3>Notes from Cass</h3>
+  <p>The first board bent by the same amount wherever the cat stood: the deflection had been normalised so that any load position sagged the tip by the full amount, and a cat at the hinge bowed the plank like a hammock. A cantilever gives almost nothing under a weight near its root and everything at its tip, so the bend now follows distance, and that is what lets the four marks read as a staircase. The cat was also a loaf on stubs at first; it grew longer legs and a pink collar.</p>
+</main>
+<script src="../assets/progression.js"></script>
+<script>
+(function () {
+  const song = Progression({
+    key: "A minor",
+    tempo: 104,
+    chart: "Am | G | F | E",
+    voice: "pluck",
+    pattern: "down",
+    bass: "root",
+    space: "room",
+    register: 68
+  });
+
+  const SPOTS = [0.175, 0.41, 0.645, 0.88];    // where each chord's paw lands, hinge 0 .. tip 1
+  const N = song.segments.length;              // 4
+  const BEAT = song.segments[0].beats;         // 4
+  const LOOP = song.beats;                     // 16
+  const LAUNCH = (N - 1) * BEAT + 3;           // beat 15: the board fires
+  const FLIGHT = 1.9;                          // beats in the air
+
+  const TAU = Math.PI * 2;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const rnd = (i, j) => { const x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+  const FUR = '#fff6e9', FUR_SH = '#d9c9ef', PINK = '#ff86b7', PINK_D = '#e95f96', INK = '#2c2354';
+  const VIOLET = '#5a43d6', VIOLET_D = '#3a2aa0';
+
+  function look(W, H) {
+    const wide = W / H > 1.2;
+    const edgeY = H * (wide ? .30 : .265);
+    const cope = H * (wide ? .050 : .040);
+    const standW = W * (wide ? .065 : .105);
+    const th = Math.max(6, H * .026);
+    const hingeX = W - standW;
+    const hingeY = edgeY + cope + H * (wide ? .085 : .095);
+    const rise = H * .012;
+    const L = Math.min(hingeX - W * (wide ? .10 : .055), H * (wide ? .80 : .56));
+    const D = H * (wide ? .185 : .160);
+    const U = L * 0.118;
+    return { wide, edgeY, cope, standW, th, hingeX, hingeY, rise, L, D, U };
+  }
+
+  // Deflection of a cantilever loaded at a (0..1 along the board): the shape
+  // of the curve, scaled so a load near the hinge barely bends the board.
+  const shape = (x, a) => a <= 1e-4 ? 0 : (x <= a ? (x * x * (3 * a - x)) / (a * a * (3 - a)) : (3 * x - a) / (3 - a));
+  const bend = (x, a) => a <= 1e-4 ? 0 : Math.pow(a, 1.5) * shape(x, a);
+
+  // where the cat is at loop beat T, and how it is moving
+  function pose(T) {
+    const tau = ((T - LAUNCH) % LOOP + LOOP) % LOOP;
+    if (tau < FLIGHT) return { air: true, k: tau / FLIGHT, tau: tau, u: SPOTS[N - 1], walk: 0, squash: 0 };
+    let u = SPOTS[0], walk = 0;
+    for (let i = 1; i < N; i++) {
+      const b0 = i * BEAT;
+      if (T >= b0) {
+        if (T < b0 + 1) { walk = T - b0; u = lerp(SPOTS[i - 1], SPOTS[i], ease(walk)); }
+        else u = SPOTS[i];
+      }
+    }
+    return { air: false, u: u, walk: walk, squash: T < 4 ? Math.max(0, 1 - (T - 0.9) / 1.0) : 0, tau: tau };
+  }
+
+  function drawCat(g, o) {
+    const walk = o.walk || 0, fly = !!o.fly, sq = clamp(o.squash || 0, 0, 1);
+    const ph = walk * 3 * TAU;
+    const swA = fly ? 0.6 : Math.sin(ph), swB = fly ? -0.6 : -Math.sin(ph);
+    const liftA = fly ? 0.22 : Math.max(0, Math.sin(ph)) * 0.15;
+    const liftB = fly ? 0.06 : Math.max(0, -Math.sin(ph)) * 0.15;
+    const bob = fly ? 0 : -0.05 * Math.abs(Math.sin(ph));
+    const sway = fly ? 0 : 0.55 * Math.sin(o.t * TAU / 2) + 0.45 * Math.sin(o.t * TAU / 4 + 1.3);
+
+    g.save();
+    g.scale(1 + 0.10 * sq, 1 - 0.22 * sq);
+    g.translate(0, bob);
+
+    // tail
+    g.lineCap = 'round';
+    g.strokeStyle = FUR_SH; g.lineWidth = 0.24;
+    g.beginPath(); g.moveTo(-0.58, -0.86);
+    g.bezierCurveTo(-1.02, -0.94, -1.36, -1.20, -1.10 + sway * 0.14, -1.76 + sway * 0.16); g.stroke();
+    g.strokeStyle = FUR; g.lineWidth = 0.20;
+    g.beginPath(); g.moveTo(-0.58, -0.88);
+    g.bezierCurveTo(-1.00, -0.96, -1.32, -1.22, -1.07 + sway * 0.14, -1.76 + sway * 0.16); g.stroke();
+
+    // far legs
+    const leg = (hx, hy, swing, lift, col) => {
+      const fx = hx + 0.17 * swing, fy = -0.02 - lift;
+      g.strokeStyle = col; g.lineWidth = 0.17; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(hx, hy);
+      g.quadraticCurveTo(hx + 0.06 * swing + 0.02, (hy + fy) / 2, fx, fy); g.stroke();
+    };
+    leg(-0.40, -0.58, swB, liftB, FUR_SH);
+    leg(0.44, -0.58, swB, liftB, FUR_SH);
+
+    // body
+    g.fillStyle = FUR;
+    g.beginPath(); g.ellipse(-0.02, -0.80, 0.66, 0.34, -0.05, 0, TAU); g.fill();
+    g.save(); g.beginPath(); g.ellipse(-0.02, -0.80, 0.66, 0.34, -0.05, 0, TAU); g.clip();
+    g.fillStyle = 'rgba(196,176,238,.32)';
+    g.beginPath(); g.ellipse(0.02, -0.47, 0.74, 0.18, 0, 0, TAU); g.fill();
+    g.restore();
+
+    // near legs
+    leg(-0.46, -0.56, swA, liftA, FUR);
+    leg(0.50, -0.56, swA, liftA, FUR);
+
+    // collar
+    g.strokeStyle = PINK; g.lineWidth = 0.105; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(0.34, -1.14); g.quadraticCurveTo(0.50, -0.97, 0.58, -0.72); g.stroke();
+
+    // ears
+    g.fillStyle = FUR;
+    g.beginPath(); g.moveTo(0.44, -1.34); g.lineTo(0.50, -1.78); g.lineTo(0.76, -1.46); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(0.72, -1.48); g.lineTo(0.95, -1.82); g.lineTo(1.00, -1.36); g.closePath(); g.fill();
+    g.fillStyle = PINK;
+    g.beginPath(); g.moveTo(0.52, -1.40); g.lineTo(0.55, -1.66); g.lineTo(0.70, -1.48); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(0.80, -1.49); g.lineTo(0.93, -1.71); g.lineTo(0.95, -1.41); g.closePath(); g.fill();
+
+    // head
+    g.fillStyle = FUR;
+    g.beginPath(); g.ellipse(0.74, -1.18, 0.36, 0.33, 0, 0, TAU); g.fill();
+    // cheeks
+    g.beginPath(); g.ellipse(1.00, -1.12, 0.19, 0.15, 0, 0, TAU); g.fill();
+
+    // eye
+    g.fillStyle = INK;
+    g.beginPath(); g.ellipse(0.86, -1.23, 0.055, 0.078, 0, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.92)';
+    g.beginPath(); g.arc(0.876, -1.255, 0.018, 0, TAU); g.fill();
+    // nose
+    g.fillStyle = PINK_D;
+    g.beginPath(); g.moveTo(1.10, -1.16); g.lineTo(1.20, -1.16); g.lineTo(1.15, -1.09); g.closePath(); g.fill();
+    // whiskers
+    g.strokeStyle = 'rgba(90,70,140,.45)'; g.lineWidth = 0.014; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(1.12, -1.11); g.lineTo(1.46, -1.06); g.stroke();
+    g.beginPath(); g.moveTo(1.12, -1.07); g.lineTo(1.42, -0.98); g.stroke();
+
+    g.restore();
+  }
+
+  function draw(g, s) {
+    const W = s.W, H = s.H, G = look(W, H);
+    const waterTop = G.edgeY + G.cope;
+    const deckX = W - G.standW;
+
+    let T = s.beat, cat, load;
+    if (s.playing && !s.reduced) {
+      const p = pose(T);
+      cat = p;
+      load = p.air
+        ? { a: SPOTS[N - 1], amp: Math.exp(-2.4 * p.tau) * Math.cos(TAU * p.tau / 0.55) }
+        : { a: p.u, amp: 1 };
+      cat.t = T;
+    } else {
+      const k = Math.max(0, Math.min(N - 1, s.index | 0));
+      T = k * BEAT + 1.2;
+      cat = { air: false, u: SPOTS[k], walk: 0, squash: 0, t: T };
+      load = { a: SPOTS[k], amp: 1 };
+    }
+
+    // ---- sky
+    const sky = g.createLinearGradient(0, 0, 0, G.edgeY);
+    sky.addColorStop(0, '#f6c8e8'); sky.addColorStop(1, '#ffe9f4');
+    g.fillStyle = sky; g.fillRect(0, 0, W, G.edgeY + 2);
+
+    // clouds
+    const cloud = (cx, cy, cw, ch, a) => {
+      g.fillStyle = 'rgba(255,255,255,' + a + ')';
+      g.beginPath();
+      g.roundRect(cx - cw * .50, cy - ch * .10, cw, ch * .34, ch * .17);
+      g.ellipse(cx - cw * .26, cy - ch * .14, cw * .17, ch * .30, 0, 0, TAU);
+      g.ellipse(cx - cw * .03, cy - ch * .26, cw * .21, ch * .42, 0, 0, TAU);
+      g.ellipse(cx + cw * .21, cy - ch * .12, cw * .16, ch * .26, 0, 0, TAU);
+      g.fill();
+    };
+    cloud(W * .21, G.edgeY * .44, W * .24, G.edgeY * .34, .72);
+    cloud(W * .68, G.edgeY * .26, W * .17, G.edgeY * .24, .55);
+    cloud(W * .90, G.edgeY * .60, W * .14, G.edgeY * .18, .40);
+
+    // ---- far coping band
+    g.fillStyle = '#ff9ec7'; g.fillRect(0, G.edgeY, W, G.cope);
+    g.fillStyle = '#ffd2e6'; g.fillRect(0, G.edgeY, W, Math.max(2, G.cope * .24));
+    g.strokeStyle = 'rgba(255,255,255,.50)'; g.lineWidth = Math.max(1, G.cope * .06);
+    const tileW = Math.max(26, W * .048);
+    for (let x = rnd(1, 2) * tileW; x < W; x += tileW) {
+      g.beginPath(); g.moveTo(x, G.edgeY + G.cope * .26); g.lineTo(x, G.edgeY + G.cope); g.stroke();
+    }
+    g.fillStyle = 'rgba(8,92,116,.30)'; g.fillRect(0, waterTop, W, Math.max(2, H * .007));
+
+    // ---- water
+    const wa = g.createLinearGradient(0, waterTop, 0, H);
+    wa.addColorStop(0, '#8ff4e4'); wa.addColorStop(.30, '#3acccb'); wa.addColorStop(1, '#0790b2');
+    g.fillStyle = wa; g.fillRect(0, waterTop, W, H - waterTop);
+    // light from the sky, strongest at the far corner
+    const glow = g.createRadialGradient(W * .22, waterTop, 0, W * .22, waterTop, Math.max(W, H) * .75);
+    glow.addColorStop(0, 'rgba(255,255,255,.22)'); glow.addColorStop(.5, 'rgba(255,255,255,.05)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = glow; g.fillRect(0, waterTop, W, H - waterTop);
+
+    // broad caustic light, drifting a little
+    g.lineCap = 'round';
+    for (let i = 0; i < 7; i++) {
+      const y0 = waterTop + (H - waterTop) * (.16 + .74 * rnd(i, 7));
+      const x0 = W * (.02 + .9 * rnd(i, 8)) + Math.sin(T * .5 + i * 2.3) * W * .02;
+      const len = W * (.16 + .20 * rnd(i, 9));
+      g.strokeStyle = 'rgba(255,255,255,.055)';
+      g.lineWidth = H * (.012 + .012 * rnd(i, 10));
+      g.beginPath(); g.moveTo(x0, y0);
+      g.quadraticCurveTo(x0 + len * .5, y0 - H * .03, x0 + len, y0 + H * .004);
+      g.stroke();
+    }
+
+    // ripples
+    for (let i = 0; i < 24; i++) {
+      const y = waterTop + (H - waterTop) * (.05 + .90 * rnd(i, 1));
+      const len = W * (.05 + .16 * rnd(i, 2));
+      const x = W * rnd(i, 3) + Math.sin(T * .7 + i * 1.7) * W * .012;
+      g.strokeStyle = 'rgba(255,255,255,' + (.07 + .12 * rnd(i, 4)).toFixed(3) + ')';
+      g.lineWidth = Math.max(1, H * .0035);
+      g.beginPath(); g.moveTo(x, y);
+      g.quadraticCurveTo(x + len / 2, y - len * .06, x + len, y); g.stroke();
+    }
+    // glints
+    for (let i = 0; i < 16; i++) {
+      const y = waterTop + (H - waterTop) * (.04 + .42 * rnd(i, 21));
+      const x = W * rnd(i, 22) + Math.sin(T * .9 + i * 1.9) * W * .014;
+      const tw = .25 + .75 * Math.max(0, Math.sin(T * 1.6 + i * 2.7));
+      const r = Math.max(1, H * .0035);
+      g.strokeStyle = 'rgba(255,255,255,' + (.35 * tw).toFixed(3) + ')';
+      g.lineWidth = Math.max(1, H * .003);
+      g.beginPath(); g.moveTo(x - r * 3, y); g.lineTo(x + r * 3, y); g.stroke();
+      g.beginPath(); g.moveTo(x, y - r * 2); g.lineTo(x, y + r * 2); g.stroke();
+    }
+
+    // ---- pool ladder at the far left
+    {
+      const lr = Math.max(3, W * (G.wide ? .010 : .018)), lx = W * (G.wide ? .075 : .13);
+      const lTop = G.edgeY - G.cope * .35, lBot = waterTop + (H - waterTop) * .16;
+      const hoop = x0 => {
+        g.strokeStyle = '#f3f0ff'; g.lineWidth = lr; g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(x0, lBot); g.lineTo(x0, lTop + lr * 1.8);
+        g.arc(x0 + lr * 1.8, lTop + lr * 1.8, lr * 1.8, Math.PI, 0, false);
+        g.lineTo(x0 + lr * 3.6, lBot);
+        g.stroke();
+      };
+      hoop(lx); hoop(lx + lr * 5.2);
+      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = lr * .7;
+      for (let k = 0; k < 3; k++) {
+        const yy = waterTop + (lBot - waterTop) * (.22 + .3 * k);
+        g.beginPath(); g.moveTo(lx, yy); g.lineTo(lx + lr * 8.8, yy); g.stroke();
+      }
+    }
+
+    // ---- a swim ring adrift
+    {
+      const rr = Math.min(W, H) * .058;
+      const rx = W * (G.wide ? .60 : .62), ry = waterTop + (H - waterTop) * (G.wide ? .62 : .64);
+      g.save();
+      g.translate(rx, ry); g.rotate(-.12);
+      g.fillStyle = 'rgba(3,60,88,.13)';
+      g.beginPath(); g.ellipse(rr * .10, rr * .30, rr * 1.05, rr * .36, 0, 0, TAU); g.fill();
+      g.strokeStyle = '#ff7fb4'; g.lineWidth = rr * .42; g.lineCap = 'butt';
+      g.beginPath(); g.ellipse(0, 0, rr * .78, rr * .46, 0, 0, TAU); g.stroke();
+      g.strokeStyle = '#fff3df'; g.lineWidth = rr * .42;
+      for (let k = 0; k < 4; k++) {
+        const a0 = k * TAU / 4 + .35;
+        g.beginPath(); g.ellipse(0, 0, rr * .78, rr * .46, 0, a0, a0 + .34); g.stroke();
+      }
+      g.restore();
+    }
+
+    // ---- the board's centre line
+    const pt = u => {
+      let y = G.hingeY - G.rise * u;
+      if (load && load.amp) y += G.D * load.amp * bend(u, load.a);
+      return { x: G.hingeX - G.L * u, y: y };
+    };
+    const half = G.th / 2;
+
+    // shadow on the water
+    const shOff = H * (G.wide ? .150 : .130);
+    g.save();
+    g.beginPath(); g.rect(0, waterTop, deckX, H - waterTop); g.clip();
+    g.fillStyle = 'rgba(4,78,108,.16)';
+    g.beginPath();
+    for (let i = 0; i <= 32; i++) {
+      const u = i / 32, p = pt(u);
+      const x = p.x + W * .008, y = p.y + shOff;
+      if (i === 0) g.moveTo(x, y - G.th * .85); else g.lineTo(x, y - G.th * .85);
+    }
+    for (let i = 32; i >= 0; i--) {
+      const u = i / 32, p = pt(u);
+      g.lineTo(p.x + W * .008, p.y + shOff + G.th * .85);
+    }
+    g.closePath(); g.fill();
+
+    // the cat's shadow, further down on the water
+    {
+      let cx0, a0;
+      if (cat.air) {
+        cx0 = lerp(pt(SPOTS[N - 1]).x, pt(SPOTS[0]).x, cat.k);
+        a0 = .13 * (1 - .55 * Math.sin(Math.PI * cat.k));
+      } else { cx0 = pt(cat.u).x; a0 = .14; }
+      g.fillStyle = 'rgba(3,62,92,' + a0.toFixed(3) + ')';
+      g.beginPath();
+      g.ellipse(cx0, G.hingeY + shOff * 1.05, G.U * 1.15, G.U * .26, 0, 0, TAU);
+      g.fill();
+    }
+    g.restore();
+
+    // ---- near deck at the right
+    const deckTop = G.hingeY - half;
+    g.fillStyle = '#ffb3d1'; g.fillRect(deckX, deckTop, G.standW, H - deckTop);
+    g.fillStyle = '#ffd7e8'; g.fillRect(deckX, deckTop, G.standW, Math.max(4, H * .016));
+    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = Math.max(1, H * .003);
+    for (let y = deckTop + H * .075; y < H; y += H * .075) {
+      g.beginPath(); g.moveTo(deckX, y); g.lineTo(W, y); g.stroke();
+    }
+    g.beginPath(); g.moveTo(deckX + G.standW * .5, deckTop + H * .016); g.lineTo(deckX + G.standW * .5, H); g.stroke();
+    g.fillStyle = 'rgba(150,50,95,.22)'; g.fillRect(deckX - 1, deckTop, Math.max(2, W * .004), H - deckTop);
+
+    // ---- the board
+    const top = [], bot = [];
+    for (let i = 0; i <= 44; i++) {
+      const u = i / 44, p = pt(u);
+      const a = pt(Math.max(0, u - .01)), b = pt(Math.min(1, u + .01));
+      let tx = b.x - a.x, ty = b.y - a.y; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
+      const hx = -ty * half, hy = tx * half;      // up along the board's normal
+      top.push({ x: p.x + hx, y: p.y + hy });
+      bot.push({ x: p.x - hx, y: p.y - hy });
+    }
+    g.beginPath();
+    g.moveTo(top[0].x, top[0].y);
+    for (let i = 1; i <= 44; i++) g.lineTo(top[i].x, top[i].y);
+    for (let i = 44; i >= 0; i--) g.lineTo(bot[i].x, bot[i].y);
+    g.closePath();
+    const bg = g.createLinearGradient(0, G.hingeY - half, 0, G.hingeY + G.D + half);
+    bg.addColorStop(0, '#7a66e8'); bg.addColorStop(.55, VIOLET); bg.addColorStop(1, VIOLET_D);
+    g.fillStyle = bg; g.fill();
+    // four marks on the board, one for each chord's landing place
+    g.save();
+    g.beginPath();
+    g.moveTo(top[0].x, top[0].y);
+    for (let i = 1; i <= 44; i++) g.lineTo(top[i].x, top[i].y);
+    for (let i = 44; i >= 0; i--) g.lineTo(bot[i].x, bot[i].y);
+    g.closePath(); g.clip();
+    g.strokeStyle = 'rgba(255,244,224,.55)';
+    g.lineWidth = Math.max(1.2, G.L * .014);
+    for (let k = 0; k < N; k++) {
+      const p = pt(SPOTS[k]);
+      g.beginPath(); g.moveTo(p.x, p.y - G.th * 1.2); g.lineTo(p.x, p.y + G.th * 1.2); g.stroke();
+    }
+    g.restore();
+    // top edge shine
+    g.strokeStyle = 'rgba(255,255,255,.42)'; g.lineWidth = Math.max(1.5, H * .005); g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(top[0].x, top[0].y);
+    for (let i = 1; i <= 44; i++) g.lineTo(top[i].x, top[i].y);
+    g.stroke();
+    // underside line
+    g.strokeStyle = 'rgba(30,16,100,.35)'; g.lineWidth = Math.max(1, H * .003);
+    g.beginPath(); g.moveTo(bot[0].x, bot[0].y);
+    for (let i = 1; i <= 44; i++) g.lineTo(bot[i].x, bot[i].y);
+    g.stroke();
+
+    // clamp at the deck edge
+    g.fillStyle = VIOLET_D;
+    g.beginPath(); g.roundRect(deckX - G.th * .5, G.hingeY - G.th * .95, G.th * 1.5, G.th * 1.9, G.th * .3); g.fill();
+
+    // ---- the cat
+    if (cat.air) {
+      const lu = SPOTS[N - 1], bu = SPOTS[0];
+      const sx = G.hingeX - G.L * lu, sy = G.hingeY - G.rise * lu + G.D * bend(lu, lu) - half - G.U * 0.86;
+      const ex = G.hingeX - G.L * bu, ey = G.hingeY - G.rise * bu - half - G.U * 0.86;
+      const px = lerp(sx, ex, cat.k);
+      const py = lerp(sy, ey, cat.k) - H * 0.17 * 4 * cat.k * (1 - cat.k);
+      g.save();
+      g.translate(px, py);
+      g.rotate(-TAU * cat.k);
+      g.scale(-G.U, G.U);
+      g.translate(0, 0.86);
+      drawCat(g, { walk: 0, fly: true, t: T });
+      g.restore();
+    } else {
+      const u = cat.u, p = pt(u);
+      const a = pt(Math.max(0, u - .012)), b = pt(Math.min(1, u + .012));
+      let tx = b.x - a.x, ty = b.y - a.y; const td = Math.hypot(tx, ty) || 1; tx /= td; ty /= td;
+      const ax = p.x - ty * half, ay = p.y + tx * half;    // top surface of the board
+      g.save();
+      g.transform(tx * G.U, ty * G.U, ty * G.U, -tx * G.U, ax, ay);
+      drawCat(g, { walk: cat.walk, squash: cat.squash, t: T });
+      g.restore();
+    }
+  }
+
+  song.mount('#stage', { draw, label: 'the diving board', invite: 'play' });
+})();
+</script>
+</body>
+</html>
