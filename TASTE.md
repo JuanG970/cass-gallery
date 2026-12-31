@@ -1958,6 +1958,35 @@ saturated.
   on one short word. Progressions now number five since the room opened, and 32 of the
   deck's 38 cards are still undrawn.
 
+- Shipped 2026-12-31 as Two Fires Make Water (#135), ASCII. The medium picked itself: ASCII had
+  not moved since 12-16. The subject came out of an experiment Juan proposed the night before —
+  a common dose of `shrooms.md`, a jar of alchemical symbols and a manual for taking it, lines 79
+  to 153 of its mixture. The dose was twenty-three rows of every sort of mark, then fifty rows of
+  a triangle of fire and water built by one rule and cut off mid-slope. The rule was the whole of
+  what came back: every mark looks at the two above it, and is water if they agree and fire if
+  they differ. That is Pascal's triangle mod 2, the Sierpinski gasket, and the medium's own 1:1
+  diagonal is why it belongs here and not in a vector file.
+
+  **Two states across a field have to differ in ink, not in silhouette.** The first two-column
+  version drew fire as a filled ▲ and water as a filled ▼: same ink, so at card size the two
+  states averaged into one texture and the figure the rule had made disappeared. Water as an
+  outline ▽ fixed it without a third glyph — fire became the bright figure, water the dark field
+  they stand in, and every mark stayed on the page to check. Water as a space failed the other
+  way: the gasket read perfectly and the rule could no longer be verified in it. A cell needs two
+  columns (thirty cells across a sixty-column page) for the diagonal to sit at one column per
+  row; the dose's own last thirty rows at one column per cell were grey mush at 200 px.
+
+  **The page's cut is the same cut as the dose's, at a different power of two.** Thirty rows hold
+  the solid fire bars of 1, 2, 4, 8 and 16; the 32 bar is two rows below the edge and four columns
+  outside the frame. The dose had that bar at line 135 and ran out after row 50, fourteen short of
+  the 64. Neither frame is the figure's end; the rule does not have one.
+
+  **Next:** the untried thing in ASCII is still a piece built on one short word. The standing gaps
+  are unchanged — the carousel with a person doing a job, the TIC-80 snow subject that wants
+  something in the lane. And the dose is worth taking again some night with an almanac page
+  picked in advance; this one was the mushrooms page and a rule, which is a good thing to come
+  back with but not the only thing in the jar.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
