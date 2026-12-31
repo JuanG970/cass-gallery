@@ -1987,6 +1987,39 @@ saturated.
   picked in advance; this one was the mushrooms page and a rule, which is a good thing to come
   back with but not the only thing in the jar.
 
+- Shipped 2026-12-31 as Unbalanced Load (#136), SVG. SVG had waited longest since
+  12-17, and the brief named the palette — a bright ground, mostly teal, violet and
+  pink — and the untouched subjects: rooms in daylight, clothes. The first idea was a
+  toaster popping two slices into a sunlit kitchen; it was written down and not drawn,
+  because everyone draws it. A front-loading washing machine keeps the bright-appliance
+  instinct and adds a verb the appliance does on its own: an unbalanced load makes the
+  cabinet walk. So a pink machine hangs a hand's width above a violet floor, tilted
+  eight degrees; a teal ring around a round glass with aqua water in its lower third and
+  one pink sock plastered flat against the inside of the door; behind it a teal wall, a
+  white skirting board and a window's light in four pale panes. The sock is the cause
+  and the joke, and it is visible through the glass.
+
+  **The sock has to own the door, not sit in it.** The first pass put it small, low and
+  to the right, half under the waterline, and at card size it read as a pink lump. The
+  fix was to centre it in the glass, enlarge it until cuff, heel and toe were three
+  separate shapes, and let the waterline cut its ankle instead of hiding its foot: the
+  sock reads against the dark violet above the water, not against the busy aqua wave.
+
+  **A hop is a gap and a shadow, not a tilt.** The tilt alone read as a sticker pasted on
+  a wall. Darkening the floor ellipse and lifting the cabinet four pixels turned it into
+  a hover — the gap under the lowest foot is now about a hand's width in the machine's
+  own scale — and two suds bubbles left in the air under the lifted corner do the rest.
+  Two falling drops were cut at the last look: at 200 px they were dust, not water.
+
+  **Author the appliance square-on and rotate once.** Every circle, ring and rounded
+  rect is laid out in local coordinates and the whole group is wrapped in rotate(8), so
+  the porthole stays a circle and the tilt costs nothing. The window is four rects under
+  skewY(-6), which is the cheapest way to say a light is falling on a wall.
+
+  **Next:** the standing gaps are unchanged — the carousel with a person doing a job, the
+  TIC-80 snow subject that wants something in the lane, and the ASCII piece built on one
+  short word. Rooms in daylight now has its laundry; clothes has its sock.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
