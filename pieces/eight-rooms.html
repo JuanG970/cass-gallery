@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/png" href="../favicon.png" />
+<title>The Same Chair — Cass Studio</title>
+<meta name="description" content="A red chair stands in the middle of eight bright rooms, unchanged while the room around it is repainted for every chord. In seven of them the chair is doing a job it was not made for; in the eighth it is finally only a chair." />
+<link rel="stylesheet" href="../assets/style.css" />
+<meta name="card" content="one-note-stays" />
+<style>
+  #stage { --pg-ground: #f4ebd7; --pg-play: #2a2638; --pg-play-ink: #fff; --pg-accent: #ffa07a; --pg-aspect: 16/10; }
+  @media (max-width: 640px) { #stage { --pg-aspect: 4/5; } }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../index.html" style="color:var(--accent-cyan)">&larr; gallery</a></p>
+  <h2>The Same Chair <span class="media-tag progression">Progression</span></h2>
+  <div class="meta">2027-01-01</div>
+
+  <div id="stage"></div>
+
+  <p>A red chair stands in eight daylight rooms. It is the same chair, in the same place, drawn from the same measurements; everything else is repainted at every chord. In seven of the rooms the chair is doing a job it was not made for: it holds the shopping, a coat, the washing, a tower of books, the towels, a plant, a tower of blocks. In the eighth room it is finally only a chair.</p>
+
+  <p>The music holds one note. G, the top voice, never moves for the whole eight-chord loop, while the three notes below it walk from chord to chord. The same G is the 5th of C, the minor 3rd of Em, the major 3rd of E&flat;, the 5th of Cm, the major 7th of A&flat;maj7, the 9th of F9, the minor 7th of A7, and the root of G7, which sends the loop back to C. The chair stands where G stands, and the small red tag in the corner says what G is being this chord.</p>
+
+  <h3>Notes from Cass</h3>
+  <p>The first plan was a doll&rsquo;s house: all eight rooms side by side, one per chord. At phone size each room would have been a postage stamp, so the rooms became time instead: one at a time, crossfading behind a chair that never moves. The chair is painted once from the same numbers every frame, so the room can be changed at any beat without the chair knowing.</p>
+
+  <p class="back"><a href="../index.html">&larr; back to the gallery</a></p>
+</main>
+<script src="../assets/progression.js"></script>
+<script>
+(function () {
+  const song = Progression({
+    key: "C major",
+    tempo: 72,
+    chart: "C | Em | Eb | Cm | Abmaj7 | F9 | A7 | G7",
+    voice: "keys",
+    pattern: "hold",
+    bass: "root",
+    space: "plate",
+    voicings: [[52, 55, 60, 67], [52, 55, 59, 67], [51, 55, 58, 67], [51, 55, 60, 67], [51, 56, 60, 67], [51, 57, 60, 67], [52, 57, 61, 67], [53, 59, 62, 67]]
+  });
+
+  const mod = (n, m) => ((n % m) + m) % m;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const ease = x => x * x * (3 - 2 * x);
+  const TAU = Math.PI * 2;
+  const SERIF = '"Iowan Old Style",Palatino,P052,Georgia,serif';
+  const fract = n => { const x = Math.sin(n * 127.1 + 13.7) * 43758.5453; return x - Math.floor(x); };
+
+  const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const hex = a => '#' + a.map(x => Math.round(clamp(x, 0, 255)).toString(16).padStart(2, '0')).join('');
+  const dark = (h, f) => hex(rgb(h).map(x => x * f));
+  const light = (h, f) => hex(rgb(h).map(x => x + (255 - x) * f));
+
+  /* ---------------- the room, in metres ---------------- */
+
+  function scene(W, H) {
+    const s = H * 0.30, D = 4.2, eye = 1.5, back = 1.7;
+    const horizon = H * 0.36, ox = W / 2;
+    const P = (x, y, z) => { const f = D / (D + y); return [ox + x * f * s, horizon + (eye - z) * f * s]; };
+    return { W: W, H: H, s: s, D: D, eye: eye, back: back, horizon: horizon, ox: ox, P: P, wallY: P(0, back, 0)[1] };
+  }
+
+  function poly(g, pts, col) {
+    g.beginPath();
+    pts.forEach((p, i) => { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+    g.closePath(); g.fillStyle = col; g.fill();
+  }
+  function face(g, V, pts, col) { poly(g, pts.map(p => V.P(p[0], p[1], p[2])), col); }
+  function segl(g, a, b, col, lw) { g.strokeStyle = col; g.lineWidth = lw || 1.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+  function ellipse(g, cx, cy, rx, ry, col) { g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fillStyle = col; g.fill(); }
+
+  // a box in room metres: x to the right, y into the room, z up. Light comes from above left.
+  function box(g, V, x0, y0, z0, w, d, h, col) {
+    const cx = x0 + w / 2, sideX = cx > 0 ? x0 : x0 + w;
+    face(g, V, [[sideX, y0, z0], [sideX, y0 + d, z0], [sideX, y0 + d, z0 + h], [sideX, y0, z0 + h]], dark(col, .8));
+    face(g, V, [[x0, y0, z0], [x0 + w, y0, z0], [x0 + w, y0, z0 + h], [x0, y0, z0 + h]], col);
+    if (z0 + h < V.eye - 0.03) face(g, V, [[x0, y0, z0 + h], [x0 + w, y0, z0 + h], [x0 + w, y0 + d, z0 + h], [x0, y0 + d, z0 + h]], light(col, .18));
+  }
+
+  // a flat rectangle on the back wall, in metres: x0..x1 across, z0..z1 up
+  function wallRect(g, V, x0, z0, x1, z1, col, rad) {
+    const a = V.P(x0, V.back, z1), b = V.P(x1, V.back, z0);
+    g.fillStyle = col;
+    if (rad) { g.beginPath(); g.roundRect(a[0], a[1], b[0] - a[0], b[1] - a[1], rad); g.fill(); }
+    else g.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  }
+
+  function shadow(g, V, x, y, r, a) {
+    const p = V.P(x, y, 0), rx = r * V.s * (V.D / (V.D + y));
+    g.save(); g.translate(p[0], p[1]); g.scale(1, 0.34);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+    gr.addColorStop(0, 'rgba(40,28,20,' + a + ')'); gr.addColorStop(1, 'rgba(40,28,20,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, TAU); g.fill(); g.restore();
+  }
+
+  /* ---------------- floor patterns ---------------- */
+
+  function planks(g, V, line) {
+    for (let k = -8; k <= 8; k++) {
+      const x = k * 0.23, a = V.P(x, V.back, 0), b = V.P(x, -2.2, 0);
+      segl(g, a, b, line, 1.1);
+    }
+    for (let j = 0; j < 9; j++) {
+      const y = 1.55 - j * 0.52, a = V.P(-3, y, 0), b = V.P(3, y, 0);
+      segl(g, a, b, line, 1.1);
+    }
+  }
+
+  function checker(g, V, size, alt) {
+    for (let i = -8; i <= 8; i++) {
+      for (let j = -6; j <= 4; j++) {
+        if ((i + j) & 1) continue;
+        face(g, V, [[i * size, j * size, 0], [i * size + size, j * size, 0], [i * size + size, j * size + size, 0], [i * size, j * size + size, 0]], alt);
+      }
+    }
+  }
+
+  function floorArt(g, V, fn) {
+    g.save(); g.beginPath(); g.rect(0, V.wallY, V.W, V.H - V.wallY); g.clip(); fn(); g.restore();
+  }
+
+  /* ---------------- plants and pots ---------------- */
+
+  function pot(g, V, x, y, z0, r, h, col, soil) {
+    const f = V.D / (V.D + y), s = V.s;
+    const a = V.P(x - r * .72, y, z0), b = V.P(x + r * .72, y, z0), c = V.P(x + r, y, z0 + h), d = V.P(x - r, y, z0 + h);
+    poly(g, [a, b, c, d], col);
+    poly(g, [V.P(x + r * .22, y, z0), b, c, V.P(x + r * .28, y, z0 + h)], dark(col, .82));
+    const t = V.P(x, y, z0 + h), rx = r * f * s;
+    ellipse(g, t[0], t[1], rx, rx * 0.30, light(col, .14));
+    ellipse(g, t[0], t[1], rx * 0.78, rx * 0.30 * 0.7, soil || '#5b4332');
+    return t;
+  }
+
+  function leaf(g, x, y, ang, len, col) {
+    const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
+    g.strokeStyle = dark(col, .72); g.lineWidth = Math.max(1.4, len * .075); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * len * .5, y + Math.sin(ang) * len * .5); g.stroke();
+    g.save(); g.translate(x + Math.cos(ang) * len * .74, y + Math.sin(ang) * len * .74); g.rotate(ang);
+    g.beginPath(); g.ellipse(0, 0, Math.abs(len * .40), len * .155, 0, 0, TAU); g.fillStyle = col; g.fill(); g.restore();
+  }
+
+  /* ---------------- the rooms, one per chord ---------------- */
+
+  const ROOMS = [
+    { // 0 — C — kitchen
+      name: 'the kitchen', wall: '#f8e3a5', floor: '#f6ecd4', skirt: '#fdf7e8',
+      floorArt: function (g, V) { checker(g, V, 0.42, '#ce8e63'); },
+      draw: function (g, V) {
+        box(g, V, 0.72, 0.62, 0, 0.86, 0.98, 0.84, '#8fb39a');
+        box(g, V, 0.69, 0.59, 0.84, 0.92, 1.04, 0.08, '#f3e7d2');
+        segl(g, V.P(1.15, 0.62, 0.06), V.P(1.15, 0.62, 0.72), 'rgba(70,100,82,.45)', 1.4);
+        [1.07, 1.23].forEach(function (x) {
+          const p = V.P(x, 0.60, 0.62); ellipse(g, p[0], p[1], V.s * .028, V.s * .028, '#e2c27a');
+        });
+        // a bowl of fruit on the counter
+        const b = V.P(1.08, 1.12, 0.94), br = 0.155 * V.s * (V.D / (V.D + 1.12));
+        ellipse(g, b[0], b[1] - br * .55, br * .42, br * .42, '#e08a3c');
+        ellipse(g, b[0] - br * .42, b[1] - br * .38, br * .38, br * .38, '#c8503f');
+        ellipse(g, b[0] + br * .44, b[1] - br * .34, br * .36, br * .36, '#8fae5a');
+        g.beginPath(); g.ellipse(b[0], b[1], br, br * .62, 0, 0, Math.PI); g.fillStyle = '#f6efe0'; g.fill();
+        // shelf and jars on the wall at left
+        wallRect(g, V, -1.62, 1.27, -0.60, 1.33, '#c99a63');
+        wallRect(g, V, -1.53, 1.33, -1.36, 1.63, '#e8b34a', 3); wallRect(g, V, -1.54, 1.63, -1.35, 1.68, '#8a6136', 2);
+        wallRect(g, V, -1.28, 1.33, -1.14, 1.57, '#d96b4b', 3); wallRect(g, V, -1.29, 1.57, -1.13, 1.62, '#8a6136', 2);
+        wallRect(g, V, -1.05, 1.33, -0.88, 1.60, '#8fae62', 3); wallRect(g, V, -1.06, 1.60, -0.87, 1.65, '#8a6136', 2);
+      },
+      burden: function (g, V) {
+        // the shopping: a paper bag with a baguette and a leek
+        box(g, V, -0.20, -0.15, 0.48, 0.38, 0.30, 0.34, '#caa26c');
+        face(g, V, [[-0.16, -0.12, 0.825], [0.14, -0.12, 0.825], [0.14, 0.11, 0.825], [-0.16, 0.11, 0.825]], '#8f6f45');
+        const a0 = V.P(-0.07, -0.01, 0.80), a1 = V.P(-0.17, 0, 1.04);
+        segl(g, a0, a1, '#d9a95e', V.s * .062);
+        (function () {
+          const dx = a1[0] - a0[0], dy = a1[1] - a0[1], dl = Math.hypot(dx, dy) || 1, nx = -dy / dl, ny = dx / dl;
+          [0.3, 0.52, 0.74].forEach(function (t) {
+            const px = a0[0] + dx * t, py = a0[1] + dy * t;
+            segl(g, [px - nx * V.s * .022, py - ny * V.s * .022], [px + nx * V.s * .022, py + ny * V.s * .022], '#b9863f', 1.6);
+          });
+        })();
+        segl(g, V.P(0.00, 0.01, 0.82), V.P(0.03, 0.02, 1.01), '#6fa04a', V.s * .036);
+        segl(g, V.P(0.05, 0.02, 0.82), V.P(0.11, 0.02, 0.97), '#5f9040', V.s * .03);
+      }
+    },
+    { // 1 — Em — hallway
+      name: 'the hallway', wall: '#bfe2dc', floor: '#cd9f6b', skirt: '#eef7f4',
+      floorArt: function (g, V) { planks(g, V, 'rgba(120,78,40,.28)'); },
+      draw: function (g, V) {
+        // panelled dado and rail
+        wallRect(g, V, -2.8, 0, 2.8, 0.95, '#eef7f4');
+        wallRect(g, V, -2.8, 0.95, 2.8, 1.01, '#ffffff');
+        // front door on the right
+        wallRect(g, V, 0.88, 0, 1.78, 2.12, '#f6fbf9');
+        wallRect(g, V, 0.96, 0, 1.70, 2.04, '#3f717c');
+        [[1.03, 1.28, 1.08, 1.45], [1.36, 1.62, 1.08, 1.45], [1.03, 1.28, 0.26, 0.95], [1.36, 1.62, 0.26, 0.95]].forEach(function (p) {
+          wallRect(g, V, p[0], p[2], p[1], p[3], '#355f69');
+        });
+        const k = V.P(1.64, V.back, 1.02);
+        ellipse(g, k[0], k[1], V.s * .05, V.s * .05, '#e9b64a');
+        // doormat
+        face(g, V, [[0.86, 0.42, 0], [1.82, 0.42, 0], [1.82, 1.45, 0], [0.86, 1.45, 0]], '#bb6d54');
+        face(g, V, [[0.98, 0.56, 0], [1.70, 0.56, 0], [1.70, 1.31, 0], [0.98, 1.31, 0]], '#c77f63');
+        // coat rail and hooks at left
+        wallRect(g, V, -1.68, 1.60, -0.76, 1.68, '#b98c58');
+        [-1.52, -1.24, -0.96].forEach(function (x) {
+          const p = V.P(x, V.back, 1.59);
+          ellipse(g, p[0], p[1], V.s * .032, V.s * .032, '#6d4a2a');
+        });
+        // a dark blue coat
+        (function () {
+          const q = function (dx, z) { return V.P(-1.44 + dx, V.back, z); };
+          poly(g, [[-0.17, 1.56], [0.17, 1.56], [0.22, 1.40], [0.20, 0.62], [-0.20, 0.62], [-0.22, 1.40]].map(function (p) { return q(p[0], p[1]); }), '#2f4668');
+          poly(g, [[-0.10, 1.55], [0.10, 1.55], [0, 1.36]].map(function (p) { return q(p[0], p[1]); }), '#42608c');
+          [1.28, 1.12, 0.96].forEach(function (z) { const p = q(0.0, z); ellipse(g, p[0], p[1], V.s * .018, V.s * .018, '#d9c27a'); });
+        })();
+        // a mustard scarf on the next hook
+        (function () {
+          const q = function (dx, z) { return V.P(-1.08 + dx, V.back, z); };
+          poly(g, [[-0.06, 1.58], [0.06, 1.58], [0.05, 1.05], [-0.04, 0.95], [-0.01, 1.2], [-0.07, 1.1]].map(function (p) { return q(p[0], p[1]); }), '#dda93d');
+        })();
+      },
+      burden: function (g, V) {
+        // a coat over the back of the chair
+        const q = function (x, z) { return V.P(x, 0.14, z); };
+        poly(g, [[-0.35, 0.95], [-0.31, 0.72], [-0.27, 0.58], [-0.22, 0.60], [-0.24, 0.80], [0.24, 0.80], [0.22, 0.60], [0.27, 0.58], [0.31, 0.72], [0.35, 0.95]].map(function (p) { return q(p[0], p[1]); }), '#2f4668');
+        poly(g, [[-0.26, 0.99], [0.26, 0.99], [0.29, 0.93], [0.27, 0.56], [-0.27, 0.56], [-0.29, 0.93]].map(function (p) { return q(p[0], p[1]); }), '#33507a');
+        poly(g, [[-0.09, 0.99], [0.09, 0.99], [0.0, 0.82]].map(function (p) { return q(p[0], p[1]); }), '#4a6a9a');
+        [0.76, 0.66].forEach(function (z) { const p = q(0, z); ellipse(g, p[0], p[1], V.s * .022, V.s * .022, '#d9c27a'); });
+        segl(g, q(0, 0.56), q(0, 0.86), 'rgba(20,30,52,.4)', 1.4);
+      }
+    },
+    { // 2 — Eb — bedroom
+      name: 'the bedroom', wall: '#f4cfd7', floor: '#dcb98e', skirt: '#fdf3f4',
+      floorArt: function (g, V) { planks(g, V, 'rgba(130,85,55,.22)'); },
+      draw: function (g, V) {
+        // bed along the right wall
+        box(g, V, 0.50, 0.60, 0, 1.16, 1.05, 0.36, '#c9a06e');
+        box(g, V, 0.53, 0.63, 0.36, 1.10, 0.99, 0.14, '#fbf5ea');
+        box(g, V, 0.55, 0.58, 0.48, 0.72, 1.07, 0.12, '#7f9ec4');
+        face(g, V, [[0.55, 0.575, 0.50], [0.63, 0.575, 0.50], [0.63, 0.575, 0.61], [0.55, 0.575, 0.61]], '#a8c0dc');
+        box(g, V, 1.34, 0.76, 0.50, 0.26, 0.74, 0.11, '#ffffff');
+        box(g, V, 1.64, 0.62, 0, 0.10, 1.01, 0.96, '#b98f5e');
+        // rug on the floor at left
+        face(g, V, [[-1.42, -0.25, 0], [-0.52, -0.25, 0], [-0.52, 0.55, 0], [-1.42, 0.55, 0]], '#e9c2a0');
+        face(g, V, [[-1.32, -0.15, 0], [-0.62, -0.15, 0], [-0.62, 0.45, 0], [-1.32, 0.45, 0]], '#e2ad87');
+        // a picture on the wall at left: sky, hills, sun
+        wallRect(g, V, -1.38, 1.22, -0.78, 1.84, '#b98f5e');
+        wallRect(g, V, -1.33, 1.27, -0.83, 1.79, '#d8e9f3');
+        face(g, V, [[-1.33, V.back, 1.27], [-1.24, V.back, 1.46], [-1.12, V.back, 1.38], [-1.00, V.back, 1.52], [-0.90, V.back, 1.38], [-0.83, V.back, 1.27]], '#8fae72');
+        const sun = V.P(-0.94, V.back, 1.67);
+        ellipse(g, sun[0], sun[1], V.s * .045, V.s * .045, '#f2c14e');
+      },
+      burden: function (g, V) {
+        // folded washing
+        box(g, V, -0.25, -0.16, 0.48, 0.47, 0.29, 0.09, '#e6b04a');
+        box(g, V, -0.22, -0.14, 0.57, 0.42, 0.25, 0.08, '#6f90bb');
+        box(g, V, -0.20, -0.12, 0.65, 0.38, 0.22, 0.08, '#f4efe4');
+        face(g, V, [[-0.19, -0.121, 0.66], [-0.19, -0.121, 0.72], [0.17, -0.121, 0.72], [0.17, -0.121, 0.66]], '#d96b5a');
+        // a sleeve hanging off the side
+        face(g, V, [[-0.25, -0.16, 0.48], [-0.25, -0.16, 0.30], [-0.34, -0.14, 0.32], [-0.33, -0.14, 0.50]], '#e6b04a');
+      }
+    },
+    { // 3 — Cm — study
+      name: 'the study', wall: '#ccdcb4', floor: '#a9764c', skirt: '#e9e4d0',
+      floorArt: function (g, V) { planks(g, V, 'rgba(60,35,20,.3)'); },
+      draw: function (g, V) {
+        // bookcase on the right wall
+        wallRect(g, V, 0.62, 0, 1.58, 1.98, '#8a6136');
+        wallRect(g, V, 0.68, 0.10, 1.52, 1.92, '#6f4c29');
+        const spines = ['#c94f3d', '#e0b04a', '#4e7fa6', '#6f9a5e', '#d9c9a8', '#8a5a8e', '#d07a4e', '#4f6f8f'];
+        [0.10, 0.67, 1.24].forEach(function (z0, r) {
+          wallRect(g, V, 0.68, z0, 1.52, z0 + 0.05, '#a97b48');
+          let x = 0.73;
+          for (let k = 0; k < 14 && x < 1.46; k++) {
+            const w = 0.045 + 0.02 * fract(k * 3.1 + r * 11.7);
+            const hh = 0.30 + 0.16 * fract(k * 7.3 + r * 5.1);
+            wallRect(g, V, x, z0 + 0.05, x + w - 0.008, z0 + 0.05 + hh, spines[(k + r * 3) % spines.length]);
+            x += w;
+          }
+        });
+        // desk on the left
+        box(g, V, -1.58, 0.74, 0, 0.92, 0.76, 0.72, '#b98a58');
+        box(g, V, -1.62, 0.70, 0.72, 1.0, 0.84, 0.06, '#cfa06a');
+        // papers and a globe on the desk
+        box(g, V, -1.48, 0.84, 0.78, 0.26, 0.32, 0.045, '#f3ecdc');
+        (function () {
+          const c = V.P(-1.12, 1.16, 1.02), r = 0.145 * V.s * (V.D / (V.D + 1.16));
+          segl(g, [c[0], c[1]], [c[0], c[1] + r * 1.15], '#a87c44', Math.max(2, r * .14));
+          ellipse(g, c[0], c[1] + r * 1.15, r * .5, r * .16, '#a87c44');
+          g.save(); g.beginPath(); g.arc(c[0], c[1], r, 0, TAU); g.clip();
+          g.fillStyle = '#7fa9bf'; g.fillRect(c[0] - r, c[1] - r, r * 2, r * 2);
+          ellipse(g, c[0] - r * .3, c[1] - r * .25, r * .5, r * .38, '#8fae72');
+          ellipse(g, c[0] + r * .4, c[1] + r * .3, r * .45, r * .5, '#8fae72');
+          ellipse(g, c[0] - r * .1, c[1] + r * .55, r * .3, r * .22, '#8fae72');
+          g.restore();
+          g.beginPath(); g.arc(c[0], c[1], r, 0, TAU); g.strokeStyle = 'rgba(50,60,70,.35)'; g.lineWidth = 1.2; g.stroke();
+        })();
+      },
+      burden: function (g, V) {
+        // a tower of books
+        box(g, V, -0.27, -0.18, 0.48, 0.50, 0.29, 0.09, '#c94f3d');
+        box(g, V, -0.23, -0.15, 0.57, 0.44, 0.25, 0.08, '#e0b04a');
+        box(g, V, -0.24, -0.13, 0.65, 0.40, 0.24, 0.08, '#4e7fa6');
+        box(g, V, -0.18, -0.16, 0.73, 0.38, 0.23, 0.08, '#6f9a5e');
+        box(g, V, -0.15, -0.10, 0.81, 0.28, 0.19, 0.07, '#f2ead7');
+      }
+    },
+    { // 4 — Abmaj7 — bathroom
+      name: 'the bathroom', wall: '#d6edf0', floor: '#eef5f6', skirt: '#ffffff',
+      floorArt: function (g, V) { checker(g, V, 0.34, '#cfe3e8'); },
+      draw: function (g, V) {
+        // tiles on the wall
+        for (let x = -2.4; x <= 2.4; x += 0.36) segl(g, V.P(x, V.back, 0.02), V.P(x, V.back, 2.2), 'rgba(255,255,255,.85)', 1.4);
+        for (let z = 0.02; z <= 2.2; z += 0.36) segl(g, V.P(-2.4, V.back, z), V.P(2.4, V.back, z), 'rgba(255,255,255,.85)', 1.4);
+        // bath on the right
+        box(g, V, 0.55, 0.64, 0, 1.10, 0.95, 0.56, '#fbfdfd');
+        face(g, V, [[0.61, 0.71, 0.565], [1.59, 0.71, 0.565], [1.59, 1.52, 0.565], [0.61, 1.52, 0.565]], '#cfe6ea');
+        // taps on the wall
+        wallRect(g, V, 0.80, 0.64, 0.86, 0.80, '#c8d3d6', 2);
+        segl(g, V.P(0.83, V.back, 0.80), V.P(0.83, 1.50, 0.82), '#c8d3d6', Math.max(2.5, V.s * .03));
+        // towel over the rim
+        face(g, V, [[1.14, 0.622, 0.60], [1.44, 0.622, 0.60], [1.42, 0.622, 0.26], [1.16, 0.622, 0.26]], '#ef9f86');
+        segl(g, V.P(1.17, 0.62, 0.40), V.P(1.41, 0.62, 0.40), 'rgba(255,255,255,.75)', 2);
+        // mirror on the left wall
+        (function () {
+          const c = V.P(-1.18, V.back, 1.52), f = V.D / (V.D + V.back) * V.s;
+          ellipse(g, c[0], c[1], 0.34 * f, 0.44 * f, '#c9a05a');
+          ellipse(g, c[0], c[1], 0.30 * f, 0.40 * f, '#cfe6ea');
+          g.save(); g.beginPath(); g.ellipse(c[0], c[1], 0.30 * f, 0.40 * f, 0, 0, TAU); g.clip();
+          poly(g, [[c[0] - 0.16 * f, c[1] + 0.34 * f], [c[0] + 0.02 * f, c[1] - 0.40 * f], [c[0] + 0.12 * f, c[1] - 0.40 * f], [c[0] - 0.06 * f, c[1] + 0.34 * f]], 'rgba(255,255,255,.55)');
+          g.restore();
+        })();
+        // basin under the mirror
+        box(g, V, -1.48, 1.12, 0.74, 0.60, 0.42, 0.14, '#fbfdfd');
+        const bp = V.P(-1.18, 1.32, 0.885);
+        ellipse(g, bp[0], bp[1], 0.15 * V.s * 0.8, 0.05 * V.s, '#d9ebee');
+        wallRect(g, V, -1.22, 0.90, -1.14, 1.06, '#c8d3d6', 2);
+      },
+      burden: function (g, V) {
+        // folded towels and a bar of soap
+        box(g, V, -0.25, -0.17, 0.48, 0.46, 0.30, 0.08, '#5fa8a8');
+        box(g, V, -0.22, -0.14, 0.56, 0.41, 0.26, 0.08, '#fbf7f0');
+        box(g, V, -0.20, -0.12, 0.64, 0.37, 0.23, 0.08, '#ec8c72');
+        box(g, V, -0.07, -0.02, 0.72, 0.14, 0.09, 0.035, '#bfe0c8');
+      }
+    },
+    { // 5 — F9 — conservatory
+      name: 'the conservatory', wall: '#e8f0cb', floor: '#d09067', skirt: '#f2f4e2',
+      floorArt: function (g, V) { checker(g, V, 0.46, '#c47f57'); },
+      draw: function (g, V) {
+        // glazing across the back wall
+        wallRect(g, V, -1.80, 0.55, 1.80, 2.12, '#dcebd8');
+        g.save();
+        (function () {
+          const a = V.P(-1.80, V.back, 2.12), b = V.P(1.80, V.back, 0.55);
+          g.beginPath(); g.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]); g.clip();
+          const f = V.D / (V.D + V.back) * V.s;
+          [[-1.25, 1.05, 0.55], [-0.35, 1.20, 0.45], [0.55, 1.05, 0.52], [1.35, 1.12, 0.45]].forEach(function (c, k) {
+            const p = V.P(c[0], V.back, c[1]);
+            ellipse(g, p[0], p[1], c[2] * f, c[2] * f * 0.8, k % 2 ? '#b9d3a6' : '#c7ddb4');
+          });
+          // low hedge along the bottom of the glass
+          const h0 = V.P(-1.80, V.back, 0.55), h1 = V.P(1.80, V.back, 0.55), h2 = V.P(1.80, V.back, 0.95), h3 = V.P(-1.80, V.back, 0.95);
+          poly(g, [h3, h2, h1, h0], '#aacb9a');
+        })();
+        g.restore();
+        // mullions
+        [-1.80, -1.28, -0.76, -0.24, 0.28, 0.80, 1.32, 1.80].forEach(function (x) {
+          wallRect(g, V, x - 0.025, 0.55, x + 0.025, 2.12, '#fbfdf7');
+        });
+        wallRect(g, V, -1.80, 1.30, 1.80, 1.35, '#fbfdf7');
+        wallRect(g, V, -1.80, 0.53, 1.80, 0.60, '#fbfdf7');
+        wallRect(g, V, -1.80, 2.10, 1.80, 2.17, '#fbfdf7');
+        // potting bench on the right
+        box(g, V, 0.68, 0.74, 0, 0.90, 0.76, 0.68, '#b08a5c');
+        const p1 = pot(g, V, 0.88, 1.02, 0.68, 0.12, 0.19, '#c97a4f');
+        leaf(g, p1[0], p1[1], -1.9, V.s * .17, '#5f9a58');
+        leaf(g, p1[0], p1[1], -1.1, V.s * .17, '#6caa62');
+        leaf(g, p1[0], p1[1], -0.5, V.s * .15, '#5f9a58');
+        pot(g, V, 1.28, 1.06, 0.68, 0.15, 0.22, '#c97a4f');
+        (function () {
+          const t = V.P(1.28, 1.06, 0.94);
+          ellipse(g, t[0] - V.s * .07, t[1] - V.s * .05, V.s * .09, V.s * .07, '#6caa62');
+          ellipse(g, t[0] + V.s * .07, t[1] - V.s * .04, V.s * .09, V.s * .075, '#5f9a58');
+          ellipse(g, t[0], t[1] - V.s * .12, V.s * .08, V.s * .07, '#7bb56c');
+        })();
+        // a big plant in a floor pot at the left
+        const base = pot(g, V, -1.26, 0.78, 0, 0.22, 0.42, '#c97a4f');
+        [[-2.4, .42], [-1.9, .50], [-1.4, .36], [-0.9, .46], [-0.45, .34], [-2.75, .30]].forEach(function (d, k) {
+          leaf(g, base[0], base[1] - V.s * .02, d[0], V.s * d[1], k % 2 ? '#5f9a58' : '#6fae66');
+        });
+      },
+      burden: function (g, V) {
+        // a potted plant on the seat
+        const t = pot(g, V, 0, -0.01, 0.48, 0.20, 0.26, '#c97a4f');
+        [[-2.5, .30], [-1.95, .36], [-1.45, .30], [-0.95, .36], [-0.45, .30], [-2.2, .24], [-0.75, .24]].forEach(function (d, k) {
+          leaf(g, t[0], t[1] - V.s * .01, d[0], V.s * d[1], k % 2 ? '#5f9a58' : '#6fae66');
+        });
+      }
+    },
+    { // 6 — A7 — nursery
+      name: 'the nursery', wall: '#f9ddc2', floor: '#e5c495', skirt: '#fdf1e3',
+      floorArt: function (g, V) { planks(g, V, 'rgba(150,105,60,.2)'); },
+      draw: function (g, V) {
+        // small stars on the wall
+        for (let k = 0; k < 30; k++) {
+          const x = -1.85 + 3.7 * fract(k * 1.618 + 0.31), z = 0.5 + 1.5 * fract(k * 2.377 + 0.17);
+          const p = V.P(x, V.back, z), r = V.s * (0.013 + 0.011 * fract(k * 4.1));
+          ellipse(g, p[0], p[1], r, r, k % 3 ? 'rgba(255,255,255,.7)' : 'rgba(240,182,110,.65)');
+        }
+        // toy chest on the right
+        box(g, V, 0.66, 0.72, 0, 0.88, 0.72, 0.50, '#7fb0c9');
+        box(g, V, 0.63, 0.70, 0.50, 0.94, 0.76, 0.07, '#6da0bd');
+        // a ball on the lid
+        (function () {
+          const p = V.P(0.98, 1.02, 0.57), r = 0.105 * V.s * (V.D / (V.D + 1.02));
+          ellipse(g, p[0], p[1] - r * .8, r, r, '#e05a45');
+          ellipse(g, p[0] - r * .25, p[1] - r * 1.0, r * .3, r * .25, 'rgba(255,255,255,.45)');
+        })();
+        // a child's drawing taped to the wall at left
+        wallRect(g, V, -1.44, 1.14, -0.82, 1.80, '#fdfaf2');
+        (function () {
+          const c = V.P(-1.30, V.back, 1.66), f = V.D / (V.D + V.back) * V.s;
+          ellipse(g, c[0], c[1], 0.055 * f, 0.055 * f, '#e05a45');
+          face(g, V, [[-1.42, V.back, 1.16], [-1.24, V.back, 1.40], [-1.04, V.back, 1.30], [-0.86, V.back, 1.42], [-0.83, V.back, 1.16]], '#8fbe6a');
+          segl(g, V.P(-1.42, V.back, 1.30), V.P(-1.2, V.back, 1.52), '#5f8fc0', 2);
+          segl(g, V.P(-1.2, V.back, 1.52), V.P(-0.98, V.back, 1.32), '#5f8fc0', 2);
+        })();
+        // a striped ball on the floor
+        (function () {
+          const p = V.P(-1.02, 0.48, 0.115), r = 0.115 * V.s * (V.D / (V.D + 0.48));
+          shadow(g, V, -1.02, 0.48, 0.16, 0.14);
+          g.save(); g.beginPath(); g.arc(p[0], p[1] - r, r, 0, TAU); g.clip();
+          g.fillStyle = '#f6efe0'; g.fillRect(p[0] - r, p[1] - 2 * r, 2 * r, 2 * r);
+          g.fillStyle = '#e05a45'; g.fillRect(p[0] - r, p[1] - 1.55 * r, 2 * r, r * .55);
+          g.fillStyle = '#4f7fc1'; g.fillRect(p[0] - r, p[1] - .55 * r, 2 * r, r * .5);
+          g.restore();
+          g.beginPath(); g.arc(p[0], p[1] - r, r, 0, TAU); g.strokeStyle = 'rgba(90,55,30,.25)'; g.lineWidth = 1.2; g.stroke();
+        })();
+      },
+      burden: function (g, V) {
+        // a tower of blocks
+        box(g, V, -0.11, -0.06, 0.48, 0.16, 0.16, 0.14, '#d94f3f');
+        box(g, V, -0.07, -0.03, 0.62, 0.16, 0.16, 0.14, '#e8b53a');
+        box(g, V, -0.10, -0.05, 0.76, 0.16, 0.16, 0.14, '#4f7fc1');
+        box(g, V, 0.12, -0.14, 0.48, 0.14, 0.14, 0.13, '#6ba05e');
+      }
+    },
+    { // 7 — G7 — living room
+      name: 'the living room', wall: '#a9d5cd', floor: '#c79c6a', skirt: '#eaf5f2',
+      floorArt: function (g, V) { planks(g, V, 'rgba(95,60,35,.25)'); },
+      draw: function (g, V) {
+        // rug under the chair
+        face(g, V, [[-0.98, -0.95, 0], [0.98, -0.95, 0], [0.98, 0.80, 0], [-0.98, 0.80, 0]], '#f0e2c6');
+        face(g, V, [[-0.86, -0.83, 0], [0.86, -0.83, 0], [0.86, 0.68, 0], [-0.86, 0.68, 0]], '#d16a52');
+        face(g, V, [[-0.78, -0.75, 0], [0.78, -0.75, 0], [0.78, 0.60, 0], [-0.78, 0.60, 0]], '#f0e2c6');
+        // a red diamond in the middle of the rug
+        face(g, V, [[0, -0.30, 0], [0.30, -0.02, 0], [0, 0.26, 0], [-0.30, -0.02, 0]], '#d16a52');
+        // fireplace on the right wall
+        wallRect(g, V, 0.72, 0, 1.66, 1.22, '#c98d72');
+        for (let z = 0.16; z < 1.20; z += 0.16) segl(g, V.P(0.72, V.back, z), V.P(1.66, V.back, z), 'rgba(92,52,40,.22)', 1.2);
+        wallRect(g, V, 0.86, 0.10, 1.52, 0.88, '#3d3236');
+        wallRect(g, V, 0.88, 0.10, 1.50, 0.26, '#57474b');
+        wallRect(g, V, 0.66, 1.22, 1.72, 1.30, '#8a6238');
+        // hearth stone on the floor
+        face(g, V, [[0.66, 0.48, 0], [1.72, 0.48, 0], [1.72, 1.22, 0], [0.66, 1.22, 0]], '#d9d0c5');
+        // a blue vase on the mantel
+        (function () {
+          const p = V.P(1.04, V.back, 1.42), f = V.D / (V.D + V.back) * V.s;
+          ellipse(g, p[0], p[1], 0.06 * f, 0.10 * f, '#5f8fc0');
+          wallRect(g, V, 1.02, 1.49, 1.06, 1.56, '#5f8fc0');
+          segl(g, V.P(1.04, V.back, 1.55), V.P(1.10, V.back, 1.70), '#6fae66', 2.4);
+          segl(g, V.P(1.04, V.back, 1.55), V.P(0.97, V.back, 1.68), '#6fae66', 2.4);
+        })();
+        // a picture on the wall at left
+        wallRect(g, V, -1.42, 1.14, -0.84, 1.72, '#c9a15a');
+        wallRect(g, V, -1.36, 1.20, -0.90, 1.66, '#e7eef0');
+        face(g, V, [[-1.36, V.back, 1.20], [-1.22, V.back, 1.40], [-1.08, V.back, 1.32], [-0.98, V.back, 1.44], [-0.90, V.back, 1.20]], '#8fae72');
+        const sun = V.P(-1.0, V.back, 1.56);
+        ellipse(g, sun[0], sun[1], V.s * .04, V.s * .04, '#f2c14e');
+        // a small side table on the left with a mug on it
+        box(g, V, -1.50, 0.78, 0, 0.50, 0.42, 0.52, '#a8784c');
+        box(g, V, -1.32, 0.92, 0.52, 0.09, 0.08, 0.10, '#f4efe4');
+        const mh = V.P(-1.275, 0.92, 0.57);
+        g.beginPath(); g.arc(mh[0], mh[1], V.s * .035, -1.1, 1.1); g.strokeStyle = '#f4efe4'; g.lineWidth = Math.max(2, V.s * .022); g.stroke();
+      },
+      burden: function (g, V) { /* nothing: in this room the chair is only a chair */ }
+    }
+  ];
+
+  /* ---------------- the chair: the same measurements every time ---------------- */
+
+  const CHAIR = '#c94b2f';
+
+  function chairBack(g, V) {
+    // back legs that carry on up as the back uprights
+    box(g, V, -0.29, 0.14, 0, 0.055, 0.055, 0.95, CHAIR);
+    box(g, V, 0.235, 0.14, 0, 0.055, 0.055, 0.95, CHAIR);
+    // top rail and two slats
+    box(g, V, -0.31, 0.135, 0.86, 0.62, 0.075, 0.09, CHAIR);
+    box(g, V, -0.26, 0.15, 0.58, 0.52, 0.045, 0.055, CHAIR);
+    box(g, V, -0.26, 0.15, 0.70, 0.52, 0.045, 0.055, CHAIR);
+  }
+
+  function chairSeat(g, V) {
+    shadow(g, V, 0.02, 0.06, 0.66, 0.17);
+    box(g, V, -0.33, -0.26, 0.42, 0.66, 0.47, 0.06, CHAIR);
+  }
+
+  function chairFrontLegs(g, V) {
+    box(g, V, -0.29, -0.24, 0, 0.055, 0.055, 0.42, CHAIR);
+    box(g, V, 0.235, -0.24, 0, 0.055, 0.055, 0.42, CHAIR);
+  }
+
+  /* ---------------- the rooms and the wall ---------------- */
+
+  function drawRoom(g, V, i) {
+    const R = ROOMS[i];
+    g.fillStyle = R.wall; g.fillRect(0, 0, V.W, V.wallY);
+    g.fillStyle = R.floor; g.fillRect(0, V.wallY, V.W, V.H - V.wallY);
+    floorArt(g, V, function () { R.floorArt(g, V); });
+    g.fillStyle = R.skirt; g.fillRect(0, V.wallY - V.s * 0.085, V.W, V.s * 0.085);
+    R.draw(g, V);
+  }
+
+  /* ---------------- the badge: what G is being this chord ---------------- */
+
+  const NOTE = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const MEANING = { 0: 'the root', 2: 'the 9th', 3: 'the 3rd', 4: 'the 3rd', 5: 'the 4th', 7: 'the 5th', 10: 'the 7th', 11: 'the 7th' };
+
+  function badge(g, V, s) {
+    const ch = s.seg.chord;
+    if (!ch) return;
+    const held = mod(s.voices[s.voices.length - 1].to, 12);
+    const int = mod(held - ch.root, 12);
+    let what = MEANING[int] || 'a note';
+    if (int === 3 || int === 4) what = ch.third === 4 ? 'the major 3rd' : 'the minor 3rd';
+    if (int === 10 || int === 11) what = ch.seventh === 11 ? 'the major 7th' : 'the minor 7th';
+    const line1 = what + ' of ' + ch.name;
+    const line2 = 'in ' + ROOMS[s.index].name;
+    const big = clamp(V.W / 26, 15, 22), small = Math.max(12, big * .72);
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.font = '600 ' + big + 'px ' + SERIF;
+    const w1 = g.measureText(line1).width;
+    g.font = 'italic ' + small + 'px ' + SERIF;
+    const w2 = g.measureText(line2).width;
+    const tag = big * 1.5, padX = big * .55, padY = big * .48, gap = big * .42;
+    const wBox = Math.max(w1, w2) + tag + gap + padX * 2, hBox = padY * 2 + tag + small * .35;
+    g.fillStyle = 'rgba(255,252,244,.91)';
+    g.beginPath(); g.roundRect(12, 12, wBox, hBox, 8); g.fill();
+    g.strokeStyle = 'rgba(60,45,30,.14)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = CHAIR;
+    g.beginPath(); g.roundRect(12 + padX, 12 + padY, tag, tag, 5); g.fill();
+    g.fillStyle = '#fff7ee'; g.textAlign = 'center';
+    g.font = '700 ' + big + 'px ' + SERIF;
+    g.fillText(NOTE[held], 12 + padX + tag / 2, 12 + padY + tag / 2 + big * .05);
+    g.textAlign = 'left'; g.fillStyle = '#2a2638';
+    g.font = '600 ' + big + 'px ' + SERIF;
+    g.fillText(line1, 12 + padX + tag + gap, 12 + padY + tag * .33);
+    g.fillStyle = '#6b6355'; g.font = 'italic ' + small + 'px ' + SERIF;
+    g.fillText(line2, 12 + padX + tag + gap, 12 + padY + tag * .78);
+  }
+
+  /* ---------------- the picture ---------------- */
+
+  function draw(g, s) {
+    const V = scene(s.W, s.H);
+    const i = s.index, prev = mod(i - 1, 8);
+    const e = (!s.playing || s.reduced) ? 1 : ease(clamp(s.inside / 0.55, 0, 1));
+
+    if (e < 1) {
+      g.globalAlpha = 1 - e;
+      drawRoom(g, V, prev);
+    }
+    g.globalAlpha = e;
+    drawRoom(g, V, i);
+    g.globalAlpha = 1;
+
+    // the chair never fades and never moves
+    chairBack(g, V);
+    chairSeat(g, V);
+    if (e < 1) {
+      g.globalAlpha = 1 - e;
+      ROOMS[prev].burden(g, V);
+    }
+    g.globalAlpha = e;
+    ROOMS[i].burden(g, V);
+    g.globalAlpha = 1;
+    chairFrontLegs(g, V);
+
+    // a little daylight over everything
+    const wg = g.createLinearGradient(0, 0, 0, V.wallY);
+    wg.addColorStop(0, 'rgba(255,250,230,.20)'); wg.addColorStop(1, 'rgba(255,250,230,0)');
+    g.fillStyle = wg; g.fillRect(0, 0, V.W, V.wallY);
+
+    badge(g, V, s);
+  }
+
+  song.mount('#stage', { draw: draw, label: 'the eight rooms', invite: 'play' });
+})();
+</script>
+</body>
+</html>
