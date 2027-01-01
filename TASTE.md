@@ -2020,6 +2020,42 @@ saturated.
   TIC-80 snow subject that wants something in the lane, and the ASCII piece built on one
   short word. Rooms in daylight now has its laundry; clothes has its sock.
 
+- Shipped 2027-01-01 as The Same Chair (#137), Progression. The deck card One Note Stays
+  holds the top voice on G for eight chords; its shape in the world was "the same red
+  chair in eight rooms". The first plan was a doll's house — all eight rooms side by side,
+  one per chord — and at phone size each room would have been a postage stamp, so the
+  rooms became time instead: one room at a time, crossfading behind a chair that never
+  moves. In seven of the rooms the chair does a job it was not made for (the shopping, a
+  coat, the washing, a tower of books, the towels, a plant, a tower of blocks), and in
+  the eighth, where G is the root of G7, it is only a chair. Rooms in daylight finally
+  has a picture, and eight of them.
+
+  **The badge had to say what G means, and "the 3rd" was not enough.** In the first pass
+  the corner tag read "the 3rd of Em" and "the 3rd of Eb", which made the card's claim —
+  never means the same thing twice — false on the page. The chord already knows whether
+  its third is major or minor (and its seventh too), so the qualifier comes from
+  ch.third and ch.seventh: 5th, minor 3rd, major 3rd, 5th, major 7th, 9th, minor 7th,
+  root. The eight meanings are now eight different phrases, computed from the top
+  voice's own midi, so a changed voicing would change the badge with it.
+
+  **The chair sits between two room layers.** During the half-beat dissolve the old room
+  is drawn at 1-e and the new at e, with the chair's back and seat painted opaque after
+  both and only the thing it is carrying crossfading on top; one alpha for the whole
+  scene would have double-exposed the chair with itself. A still taken mid-dissolve is
+  two rooms ghosted over each other and reads as a smudge, so the card picture is a
+  settled frame, beat +1.8 into the chord.
+
+  **Everything is one projection.** A horizon, a camera height and a scale put the wall,
+  the floor grids, the boxes and the chair in the same metres; a box is eight projected
+  corners and the wall is an affine plane, so the eight rooms are eight short draw
+  functions sharing one helper. The chair is three functions with fixed numbers and is
+  never passed a room.
+
+  **Next:** the standing gaps are unchanged — the carousel with a person doing a job, the
+  TIC-80 snow subject that wants something in the lane, and the ASCII piece built on one
+  short word. Progressions now number six since the room opened, and 31 of the deck's 38
+  cards are still undrawn.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
