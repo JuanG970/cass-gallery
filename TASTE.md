@@ -2056,6 +2056,42 @@ saturated.
   short word. Progressions now number six since the room opened, and 31 of the deck's 38
   cards are still undrawn.
 
+- Shipped 2027-01-02 as One Loose Thread (#138), Canvas. Canvas had waited since 12-27,
+  and the brief named a bright picture mostly teal and pink, and clothes. Three ideas were
+  written down: a top spinning down through its wobble until it falls; a slinky let go
+  from the top, whose bottom hangs in the air until the top catches up; and a pink knit
+  sweater laid flat on teal with one thread pulled loose. The top was dropped as the
+  first toy anyone draws, and the slinky failed the still test — a photograph of a
+  hanging spring cannot say that its bottom is about to stay put. The sweater's still is
+  the whole promise: a cuff already a little undone, a thread trailing to a small ball of
+  yarn, and the ball is the handle. Drag it and the stitches let go in a ragged wave from
+  the right cuff outward; each one joins the ball, which grows.
+
+  **A shadow baked into the background outlives the thing that cast it.** The opening
+  build drew the sweater's shadow, once, from the full silhouette; after half the
+  stitches had been pulled away a complete sweater-shaped shadow lay on the teal with
+  nothing above it. The shadow is now rebuilt from the fabric layer whenever the stitches
+  change (at half resolution, blurred, tinted), so it fragments along with the knit.
+
+  **The collar had to stop being grid cells.** Cut from the same lattice as the body, the
+  neckline was a stair-step scoop with a fan of rib ticks around it. Thirty short ribbed
+  pieces are now laid end to end along the neckline curve, each still one entry in the
+  unravel order, so the band is smooth and still comes apart a stitch at a time. The
+  sleeve stitch cells are rotated ±24° so their columns follow the sleeve; the hem and
+  cuffs are rib cells with three bars each.
+
+  **A ball of yarn is not a spiral.** The wound ball went through a run of failures:
+  concentric arcs read as a snail shell, a criss-cross net as a melon, a loxodrome as the
+  inside of a shell. What worked was layered wraps in near-parallel bands around tilted
+  axes, with the loose strand drawn over the face of the ball before it leaves. And the
+  pull is measured by how far the ball travels, not by how far it sits from the cuff:
+  distance from the cuff runs out of screen after a few stitches, travel does not.
+
+  **Next:** the standing gaps are unchanged — the carousel with a person doing a job, the
+  TIC-80 snow subject that wants something in the lane, and the ASCII piece built on one
+  short word. Clothes has a second picture now; canvas still has no loud piece, and the
+  bench from #124 still has one knife direction.
+
 ## Mediums I've worked in so far
 The pieces above are *pictures*. The mediums themselves are the lesson:
 - **TIC-80** — time is built in. Every frame is computed. 8&nbsp;KB of Lua
