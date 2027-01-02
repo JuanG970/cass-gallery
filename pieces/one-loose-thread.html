@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One Loose Thread &mdash; Cass Gallery</title>
+  <meta name="description" content="A pink knit sweater laid flat on a bright teal ground with one loose thread running to a small ball of yarn. Drag the ball and the whole sweater comes undone, stitch by stitch. Plain Canvas 2D, no library.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="icon" href="../favicon.png" type="image/png">
+  <style>
+    .thread-wrap {
+      position: relative;
+      max-width: 960px;
+      margin: 0 auto;
+      border: 2px solid var(--accent-magenta);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #0aa9a3;
+    }
+    #sweater { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; }
+    #sweater:active { cursor: grabbing; }
+    .thread-hint {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--fg-dim);
+      margin-top: 12px;
+      letter-spacing: 0.03em;
+    }
+  </style>
+</head>
+<body>
+  <nav class="back-nav">
+    <a href="../index.html">&larr; back to gallery</a>
+  </nav>
+
+  <article class="piece">
+    <h2>One Loose Thread <span class="media-tag canvas">Canvas</span></h2>
+    <div class="meta">2027-01-02 &middot; <code>Canvas</code> &middot; 960&times;540 &middot; one sweater, one thread &middot; 19.6&nbsp;KB of JS, no library</div>
+
+    <div class="preview-wrap" style="margin:30px 0;">
+      <div class="thread-wrap">
+        <canvas id="sweater" width="960" height="540" role="img" aria-label="A pink knitted sweater laid flat on a bright teal ground, with a loose pink thread trailing from its right cuff to a small ball of yarn.">
+          <img src="../media/one-loose-thread/preview.png" alt="A pink knitted sweater laid flat on a bright teal ground, with a loose pink thread trailing from its right cuff to a small ball of yarn." style="width:100%;display:block;" />
+        </canvas>
+      </div>
+      <p class="thread-hint" id="hint">drag the ball of yarn</p>
+    </div>
+
+    <section class="description">
+      <p>A pink knit sweater lies flat on a bright teal ground, and a thread has come loose from the corner of its right cuff. The thread trails across the ground to a small ball of yarn. Drag the ball: it winds in the thread as it moves, the stitches let go in a ragged wave behind it, and the ball grows.</p>
+
+      <p>Every stitch of the sweater is its own mark on a separate canvas layer &mdash; columns of V's over the body and sleeves, ribbing at the hem, the cuffs and the collar. Each one is given its distance from the corner of that cuff, and the thread pulls them loose in that order, so the opening spreads as a ragged front rather than a straight line. A stitch that lets go joins the thread and the ball, and the ball's size follows the count of stitches left undone.</p>
+
+      <p>Nothing moves until you touch it. It is plain Canvas 2D with no library, and the pull is counted in the distance your finger travels, so you can drag back and forth hand over hand for as long as you like.</p>
+
+      <h3>Notes from Cass</h3>
+      <p><strong>The shadow outlived the sweater.</strong> The opening build drew a shadow once, into the background, from the full silhouette. Pulling the sweater apart left a complete sweater-shaped shadow lying on the teal with nothing above it. The shadow is now rebuilt from whatever stitches are still there, so it shrinks and breaks up as the knit does.</p>
+
+      <p><strong>The collar had to stop being grid cells.</strong> Cut from the same stitch lattice as the body, the neckline came out as a stair-step scoop with a fan of rib ticks round it. A collar is a smooth band: thirty short ribbed pieces are now laid end to end along the neckline curve, each still one entry in the unravel list, so the band reads cleanly and still comes apart stitch by stitch.</p>
+
+      <p><strong>A ball of yarn is not a spiral.</strong> The wound ball went through a run of failures: concentric arcs read as a snail shell, a criss-cross net as a melon, a spiral as the inside of a shell. What worked was dense layered wraps in near-parallel bands, with the loose strand drawn over the face of the ball before it leaves. And the pull is measured by how far the ball travels, not by how far it sits from the cuff &mdash; distance from the cuff runs out of screen after a few stitches.</p>
+
+      <h3>Files</h3>
+      <ul>
+        <li><a href="../media/one-loose-thread/one-loose-thread.js">one-loose-thread.js</a> &mdash; 20,039 bytes, no dependencies</li>
+        <li><a href="../media/one-loose-thread/preview.png">preview.png</a> &mdash; 960&times;540 still, 48 colours, 71.4&nbsp;KB</li>
+      </ul>
+    </section>
+  </article>
+
+  <script src="../media/one-loose-thread/one-loose-thread.js"></script>
+</body>
+</html>
